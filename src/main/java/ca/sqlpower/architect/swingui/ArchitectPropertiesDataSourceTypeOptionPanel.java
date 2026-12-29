@@ -267,7 +267,7 @@ public class ArchitectPropertiesDataSourceTypeOptionPanel implements DataSourceT
     private final JTextField averageSQLFunctionField = new JTextField();
     private final JTextField stringLengthSQLFuncField = new JTextField();
     private final JTextField caseWhenNullSQLFuncField = new JTextField();
-    private final JCheckBox updatableRSField = new JCheckBox("Supports Updatable Result Sets");
+    private final JCheckBox updatableRSField = new JCheckBox(Messages.getString("UI.updatableRs"));
     private final JCheckBox quotesNameCheckBox = new JCheckBox(Messages.getString("ArchitectPropertiesDataSourceTypeOptionPanel.quotingNameLabel"));
     private final JComboBox ddlGeneratorCombo = new JComboBox(KnownDDLGenerators.values());
     

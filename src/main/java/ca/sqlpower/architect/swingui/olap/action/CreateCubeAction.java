@@ -44,7 +44,7 @@ public class CreateCubeAction extends AbstractArchitectAction {
     private final Schema schema;
     
     public CreateCubeAction(ArchitectSwingSession session, Schema schema, PlayPen pp) {
-        super(session, pp, "New Cube...", "Create a new cube in this schema (c)", OSUtils.CUBE_ADD_ICON);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newCube"), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newCubeTip"), OSUtils.CUBE_ADD_ICON);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke('c'));
         this.schema = schema;
     }
@@ -82,7 +82,7 @@ public class CreateCubeAction extends AbstractArchitectAction {
         
         @Override
         protected String getEditDialogTitle() {
-            return "Cube Properties";
+            return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cubeProperties");
         }
 
         @Override

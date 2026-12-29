@@ -1,0 +1,25 @@
+AVISOS DE COMPONENTES DE TERCEROS
+
+Este programa es una versión modificada y no oficial de SQL Power Architect, de SQL Power
+Group Inc., bajo GNU GPL v3 (LICENSE.txt). Los nombres y logotipos pertenecen a sus dueños.
+Código fuente de esta versión:
+  https://github.com/aleduarte98/power-architect    (rama java24-oracle12c)
+  https://github.com/aleduarte98/sqlpower-library   (rama java24-oracle12c)
+
+Drivers JDBC, sin modificar (carpeta app\jdbc; licencias en app\licencias):
+- Oracle JDBC ojdbc11 23.26.4.0.0. Oracle Free Distribution, Hosting, and Use Terms and
+  Conditions. Se entrega sin cargo.
+- MySQL Connector/J 9.7.0. GPL v2 con Universal FOSS Exception.
+  Código fuente: https://github.com/mysql/mysql-connector-j
+- PostgreSQL JDBC 42.7.15. BSD de 2 cláusulas.
+- Microsoft JDBC Driver for SQL Server 13.6.3. MIT.
+- HSQLDB 1.8.0. Licencia BSD de The HSQL Development Group / Hypersonic SQL Group
+  (http://hsqldb.org/web/hsqlLicense.html).
+
+Entorno de Java: Eclipse Temurin 25 (OpenJDK). GPL v2 con Classpath Exception.
+  Licencias en runtime\legal. Código fuente: https://adoptium.net/
+
+Interfaz y registro: FlatLaf 3.8.1 (Apache 2.0) y reload4j 1.2.27 (Apache 2.0).
+
+El resto de bibliotecas de la carpeta app son las que distribuye el proyecto original; cada
+una conserva su propia licencia.

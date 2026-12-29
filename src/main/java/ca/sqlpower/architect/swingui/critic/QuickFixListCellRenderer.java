@@ -58,7 +58,7 @@ public class QuickFixListCellRenderer extends DefaultTableCellRenderer {
             } else {
                 JLabel label = new JLabel();
                 label.setIcon(QUICK_FIX_IMAGE);
-                label.setText("Fix");
+                label.setText(ca.sqlpower.architect.swingui.Messages.getString("UI.fix"));
                 label.setFont(originalComponent.getFont());
                 return label;
             }

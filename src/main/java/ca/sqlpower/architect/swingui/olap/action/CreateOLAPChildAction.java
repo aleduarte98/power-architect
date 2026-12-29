@@ -94,7 +94,7 @@ public abstract class CreateOLAPChildAction<P extends OLAPPane<?, ?>, C extends 
     public CreateOLAPChildAction(ArchitectSwingSession session, PlayPen olapPlayPen,
             String friendlyChildName, Class<P> paneClass,
             String friendlyParentName, char accelKey, Icon icon) {
-        super(session, olapPlayPen, "New " + friendlyChildName + "...", null, icon);
+        super(session, olapPlayPen, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newChild", friendlyChildName), null, icon);
         this.friendlyChildName = friendlyChildName;
         this.paneClass = paneClass;
         this.friendlyParentName = friendlyParentName;
@@ -171,10 +171,10 @@ public abstract class CreateOLAPChildAction<P extends OLAPPane<?, ?>, C extends 
         String description;
         if (selectedItems.size() == 1 && paneClass.isInstance(selectedItems.get(0))) {
             setEnabled(true);
-            description = "Add " + friendlyChildName + " to " + selectedItems.get(0).getName();
+            description = ca.sqlpower.architect.swingui.Messages.getString("UI.olap.addTo", friendlyChildName, selectedItems.get(0).getName());
         } else {
             setEnabled(false);
-            description = "Add " + friendlyChildName + " to selected " + friendlyParentName + 
+            description = ca.sqlpower.architect.swingui.Messages.getString("UI.olap.addToSelected", friendlyChildName, friendlyParentName) + 
             " (" + ((KeyStroke) getValue(ACCELERATOR_KEY)).getKeyChar() + ")";
         }
         putValue(SHORT_DESCRIPTION, description);

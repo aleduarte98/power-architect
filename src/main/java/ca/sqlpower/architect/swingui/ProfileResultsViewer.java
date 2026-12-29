@@ -342,13 +342,13 @@ public class ProfileResultsViewer {
 
                 notesField = new JTextArea();
                 notesField.setEnabled(false); // Kind of a hack, but the default selection is all tables, so this shoudn't be enabled
-                notesField.setText("Select a Table");
+                notesField.setText(Messages.getString("UI.selectTable"));
                 JScrollPane notesScroll = new JScrollPane(notesField);
                 notesScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
                 notesScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
                 notesScroll.setMinimumSize(new Dimension(0, 50));
                 JPanel notesPanel = new JPanel(new BorderLayout());
-                notesPanel.add(new JLabel("Table Profile Notes:"), BorderLayout.NORTH);
+                notesPanel.add(new JLabel(Messages.getString("UI.tableNotes")), BorderLayout.NORTH);
                 notesPanel.add(notesScroll, BorderLayout.CENTER);
 
                 JSplitPane tableViewSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
@@ -367,7 +367,7 @@ public class ProfileResultsViewer {
                 DefaultFormBuilder builder = new DefaultFormBuilder(layout, searchPanel);
                 CellConstraints cc = new CellConstraints();
                 
-                JLabel tableLabel = new JLabel("Table:");
+                JLabel tableLabel = new JLabel(Messages.getString("UI.tableLabel"));
                 tableSelector = new JComboBox();
                 tableSelector.setRenderer(new DefaultListCellRenderer() {
                     @Override
@@ -432,7 +432,7 @@ public class ProfileResultsViewer {
                                 notesField.setEnabled(true);
                             } else {
                                 notesField.setEnabled(false);
-                                notesField.setText("Select a Table");
+                                notesField.setText(Messages.getString("UI.selectTable"));
                                 tableNotesFieldListener = null;
                             }
                             if (tableNotesFieldListener != null) {

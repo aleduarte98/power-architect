@@ -39,6 +39,7 @@ import javax.swing.JLabel;
 
 import org.apache.log4j.Logger;
 
+import ca.sqlpower.architect.swingui.ArchitectTheme.Palette;
 import ca.sqlpower.swingui.ColourScheme;
 
 /**
@@ -250,7 +251,9 @@ public class BasicRelationshipUI extends RelationshipUI implements java.io.Seria
 			 * The proper x-coordinate point for <code>childToParent</code>.
 			 */
 			float childToParentLabelStartY = 0;
-			g2.setColor(r.getForegroundColor());
+			Palette palette = ArchitectTheme.getPalette(r.getPlayPen());
+			Color lineColour = ArchitectTheme.readable(r.getForegroundColor(), palette.canvas, palette.line);
+			g2.setColor(lineColour);
 			
 			float leftmost = 0;
             float rightmost = 0;
@@ -533,7 +536,7 @@ public class BasicRelationshipUI extends RelationshipUI implements java.io.Seria
                         fm.getHeight(), rotate);
             }
 			if (!r.isSelected()) {
-				g2.setColor(r.getForegroundColor());
+				g2.setColor(lineColour);
 			} else {
 			    if(r.getForegroundColor().darker().equals(r.getForegroundColor())) {
 			        g2.setColor(ColourScheme.SQLPOWER_ORANGE);

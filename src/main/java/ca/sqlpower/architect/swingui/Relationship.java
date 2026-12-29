@@ -282,7 +282,7 @@ public class Relationship extends PlayPenComponent implements SPListener, Layout
         
         if (logger.isDebugEnabled()) {
             popup.addSeparator();
-            mi = new JMenuItem(new AbstractAction("Show Mappings") {
+            mi = new JMenuItem(new AbstractAction(Messages.getString("UI.showMappings")) {
                 public void actionPerformed(ActionEvent e) {
                     StringBuffer componentList = new StringBuffer();
                     

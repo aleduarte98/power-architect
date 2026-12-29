@@ -145,7 +145,7 @@ public class UsageComponent extends PlayPenComponent implements LayoutEdge {
                         if (panel != null) {
                             Window owner = SwingUtilities.getWindowAncestor(getPlayPen());
                             JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, owner,
-                                    "Modify Properties", "OK");
+                                    ca.sqlpower.architect.swingui.Messages.getString("UI.olap.modifyProperties"), "OK");
                             dialog.setLocationRelativeTo(owner);
                             dialog.setVisible(true);
                         }

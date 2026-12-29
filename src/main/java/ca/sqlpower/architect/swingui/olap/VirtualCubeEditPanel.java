@@ -67,13 +67,13 @@ public class VirtualCubeEditPanel implements ValidatableDataEntryPanel {
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append(status, 3);
-        builder.append("Name", nameField = new JTextField(vCube.getName()));
-        builder.append("Caption", captionField = new JTextField(vCube.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), nameField = new JTextField(vCube.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(vCube.getCaption()));
         
         // default measure is optional so we need to add in a null option
         List<VirtualCubeMeasure> measures = new ArrayList<VirtualCubeMeasure>(vCube.getMeasures());
         measures.add(0, null);
-        builder.append("Default Measure", defMeasure = new JComboBox(measures.toArray()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.defaultMeasure"), defMeasure = new JComboBox(measures.toArray()));
         defMeasure.setRenderer(new OLAPObjectListCellRenderer());
         for (VirtualCubeMeasure vMs : vCube.getMeasures()) {
             if (vMs.getName().equals(vCube.getDefaultMeasure())) {

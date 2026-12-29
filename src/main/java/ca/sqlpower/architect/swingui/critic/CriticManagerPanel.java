@@ -92,14 +92,14 @@ public class CriticManagerPanel implements DataEntryPanel {
         outerBuilder.append(criticsPane);
         outerBuilder.nextLine();
         ButtonBarBuilder2 buttonBar = new ButtonBarBuilder2();
-        buttonBar.addButton(new AbstractAction("Restore Defaults") {
+        buttonBar.addButton(new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.restoreDefaults")) {
             public void actionPerformed(ActionEvent e) {
                 if (doApplyChanges()) {
                     criticManager.loadDefaults();
                 }
             }
         });
-        buttonBar.addButton(new AbstractAction("Set As Defaults") {
+        buttonBar.addButton(new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.setDefaults")) {
             public void actionPerformed(ActionEvent e) {
                 try {
                     if (doApplyChanges()) {

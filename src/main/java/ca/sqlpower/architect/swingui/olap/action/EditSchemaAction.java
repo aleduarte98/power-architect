@@ -53,7 +53,7 @@ public class EditSchemaAction extends AbstractArchitectAction{
     private final Window dialogOwner;
 
     public EditSchemaAction(ArchitectSwingSession session, Schema schema, PlayPen pp) {
-        super(session, pp, "Schema Properties...", "Edit the properties of "+schema.getName()+" in a dialog", (String) null);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schemaPropertiesMenu"), "Edit the properties of "+schema.getName()+" in a dialog", (String) null);
         this.dialogOwner = SwingUtilities.getWindowAncestor(pp);
         this.schema = schema;
         this.session = session;
@@ -62,7 +62,7 @@ public class EditSchemaAction extends AbstractArchitectAction{
     public void actionPerformed(ActionEvent e) {
         try {
             DataEntryPanel panel = new SchemaEditPanel(session, schema);
-            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, "Schema Properties", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schemaProperties"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
             dialog.setLocationRelativeTo(session.getArchitectFrame());
             dialog.setVisible(true);
         } catch (SQLObjectException ex) {

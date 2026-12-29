@@ -64,14 +64,14 @@ public class SchemaEditPanel implements ValidatableDataEntryPanel {
         builder.setDefaultDialogBorder();
         
         builder.append(status, 3);
-        builder.append("Database", databaseBox = new JComboBox(new SQLObjectComboBoxModel(session.getRootObject(), SQLObject.class)));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.database"), databaseBox = new JComboBox(new SQLObjectComboBoxModel(session.getRootObject(), SQLObject.class)));
         OLAPSession osession = OLAPUtil.getSession(schema);
         if (osession.getDatabase() != null) {
             databaseBox.setSelectedItem(osession.getDatabase());
         } else {
             databaseBox.setSelectedItem(session.getTargetDatabase());
         }
-        builder.append("Name", nameField = new JTextField(schema.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), nameField = new JTextField(schema.getName()));
         
         handler = new FormValidationHandler(status);
         handler.addValidateObject(databaseBox, new NotNullValidator("Schema"));

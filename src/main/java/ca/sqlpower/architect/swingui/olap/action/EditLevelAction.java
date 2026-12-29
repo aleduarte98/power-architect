@@ -47,7 +47,7 @@ public class EditLevelAction extends AbstractArchitectAction{
     private final Window dialogOwner;
 
     public EditLevelAction(ArchitectSwingSession session, Level level, PlayPen pp) {
-        super(session, pp, "Level Properties...", "Edit the properties of "+level.getName()+" in a dialog", (String) null);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.levelPropertiesMenu"), "Edit the properties of "+level.getName()+" in a dialog", (String) null);
         this.dialogOwner = SwingUtilities.getWindowAncestor(pp);
         this.level = level;
     }
@@ -55,7 +55,7 @@ public class EditLevelAction extends AbstractArchitectAction{
     public void actionPerformed(ActionEvent e) {
         try {
             DataEntryPanel panel = new LevelEditPanel(level);
-            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, "Level Properties", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.levelProperties"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
             dialog.setLocationRelativeTo(getSession().getArchitectFrame());
             dialog.setVisible(true);
         } catch (SQLObjectException ex) {

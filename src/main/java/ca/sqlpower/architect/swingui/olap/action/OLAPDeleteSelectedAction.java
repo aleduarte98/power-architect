@@ -63,7 +63,7 @@ public class OLAPDeleteSelectedAction extends AbstractArchitectAction {
     private OLAPTree tree;
     
     public OLAPDeleteSelectedAction(ArchitectSwingSession session, OLAPEditSession editSession) {
-        super(session, editSession.getOlapPlayPen(), "Delete Selected", "Delete selected item.", (String) null);
+        super(session, editSession.getOlapPlayPen(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.deleteSelected"), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.deleteSelectedTip"), (String) null);
         this.editSession = editSession;
         this.tree = editSession.getOlapTree();
     }
@@ -72,12 +72,12 @@ public class OLAPDeleteSelectedAction extends AbstractArchitectAction {
         List<OLAPObject> itemsToDelete = getDeletableItems();
         if (itemsToDelete.size() > 1 ) {
             int decision = JOptionPane.showConfirmDialog(editSession.getFrame(), "Are you sure you want to delete the following " + itemsToDelete.size() + " items?",
-                            "Multiple Delete", JOptionPane.YES_NO_OPTION);
+                            ca.sqlpower.architect.swingui.Messages.getString("UI.olap.multipleDelete"), JOptionPane.YES_NO_OPTION);
             if (decision != JOptionPane.YES_OPTION ) {
                 return;
             }
         } else if (itemsToDelete.size() < 1) {
-            JOptionPane.showMessageDialog(getPlaypen(), "No items to delete!");
+            JOptionPane.showMessageDialog(getPlaypen(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.nothingToDelete"));
             return;
         }
         getPlaypen().getContentPane().begin("Deleting selected OLAP objects");

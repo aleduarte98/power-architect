@@ -54,7 +54,7 @@ public class CreateDimensionUsageAction extends CreateUsageAction<DimensionPane,
     private static final Logger logger = Logger.getLogger(CreateDimensionUsageAction.class);
 
     public CreateDimensionUsageAction(ArchitectSwingSession session, PlayPen pp) {
-        super(session, pp, DimensionPane.class, CubePane.class, "Dimension Usage", OSUtils.DIMENSION_USAGE_ADD_ICON);
+        super(session, pp, DimensionPane.class, CubePane.class, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimensionUsage"), OSUtils.DIMENSION_USAGE_ADD_ICON);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke('s'));
     }
 
@@ -93,7 +93,7 @@ public class CreateDimensionUsageAction extends CreateUsageAction<DimensionPane,
                 JDialog d = DataEntryPanelBuilder.createDataEntryPanelDialog(
                         mep,
                         SwingUtilities.getWindowAncestor(getPlaypen()),
-                        "Dimension Usage Properties",
+                        ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimensionUsageProperties"),
                         DataEntryPanelBuilder.OK_BUTTON_LABEL,
                         okCall,
                         cancelCall);
@@ -105,7 +105,7 @@ public class CreateDimensionUsageAction extends CreateUsageAction<DimensionPane,
         } else {
             String errorMsg = "Cube Dimension \"" + dimension.getName() + "\" already exists in \"" +
                     cp.getModel().getName() + "\".\nDimension Usage was not created.";
-            JOptionPane.showMessageDialog(getPlaypen(), errorMsg, "Duplicate Cube Dimension", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(getPlaypen(), errorMsg, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.duplicateDimension"), JOptionPane.INFORMATION_MESSAGE);
         }
     }
 }

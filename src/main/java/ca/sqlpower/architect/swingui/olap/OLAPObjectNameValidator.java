@@ -53,13 +53,13 @@ public class OLAPObjectNameValidator implements Validator {
         if (value == null || value.length() == 0) {
             if (allowNull) {
                 if (obj.getName() != null && !OLAPUtil.isNameUnique(parent, obj.getClass(), null)) {
-                    return ValidateResult.createValidateResult(Status.FAIL, "Name already exists.");
+                    return ValidateResult.createValidateResult(Status.FAIL, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.nameExists"));
                 }
             } else {
-                return ValidateResult.createValidateResult(Status.FAIL, "A name is required.");
+                return ValidateResult.createValidateResult(Status.FAIL, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.nameRequired"));
             }
         } else if (!value.equalsIgnoreCase(obj.getName()) && !OLAPUtil.isNameUnique(parent, obj.getClass(), value)) {
-            return ValidateResult.createValidateResult(Status.FAIL, "Name already exists.");
+            return ValidateResult.createValidateResult(Status.FAIL, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.nameExists"));
         }
 
         return ValidateResult.createValidateResult(Status.OK, "");

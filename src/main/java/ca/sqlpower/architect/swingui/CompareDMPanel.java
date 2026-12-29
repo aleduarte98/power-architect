@@ -1325,13 +1325,13 @@ public class CompareDMPanel extends JPanel {
 				public void doStuff() throws SQLObjectException {
 	                try {
 	                    if (source.physicalRadio.isSelected()) {
-	                    message = "Refreshing older database";
+	                    message = Messages.getString("UI.refreshingOlder");
 	                    logger.debug(message);
 	                    source.getDatabase().refresh();
 	                    checkCancelled();
 	                }
 	                if (target.physicalRadio.isSelected()) {
-	                    message = "Refreshing newer database";
+	                    message = Messages.getString("UI.refreshingNewer");
                         logger.debug(message);
 	                    target.getDatabase().refresh();
 	                    checkCancelled();

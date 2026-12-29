@@ -34,7 +34,7 @@ import ca.sqlpower.swingui.DataEntryPanel;
 public class CreateCalculatedMemberAction extends CreateOLAPChildAction<CubePane, CalculatedMember> {
 
     public CreateCalculatedMemberAction(ArchitectSwingSession session, PlayPen olapPlayPen) {
-        super(session, olapPlayPen, "Calculated Member", CubePane.class, "Cube", 'c', OSUtils.FORMULA_ADD_ICON);
+        super(session, olapPlayPen, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.calculatedMember"), CubePane.class, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cube"), 'c', OSUtils.FORMULA_ADD_ICON);
     }
 
     @Override

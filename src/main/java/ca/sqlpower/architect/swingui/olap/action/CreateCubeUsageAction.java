@@ -43,7 +43,7 @@ public class CreateCubeUsageAction extends CreateUsageAction<CubePane, VirtualCu
     private static final Logger logger = Logger.getLogger(CreateCubeUsageAction.class);
 
     public CreateCubeUsageAction(ArchitectSwingSession session, PlayPen pp) {
-        super(session, pp, CubePane.class, VirtualCubePane.class, "Cube Usage", OSUtils.CUBE_USAGE_ADD_ICON);
+        super(session, pp, CubePane.class, VirtualCubePane.class, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cubeUsage"), OSUtils.CUBE_USAGE_ADD_ICON);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke('x'));
     }
 
@@ -65,7 +65,7 @@ public class CreateCubeUsageAction extends CreateUsageAction<CubePane, VirtualCu
         } else {
             String errorMsg = "Cube Usage \"" + cp.getModel().getName() + "\" alreadys exists in \"" +
                     vcp.getModel().getName() + "\"\nCube Usage was not created.";
-            JOptionPane.showMessageDialog(getPlaypen(), errorMsg, "Duplicate Cube Usage", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(getPlaypen(), errorMsg, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.duplicateCubeUsage"), JOptionPane.INFORMATION_MESSAGE);
         }
     }
 

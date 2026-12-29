@@ -37,6 +37,7 @@ import ca.sqlpower.architect.swingui.event.SelectionEvent;
 import ca.sqlpower.object.AbstractSPListener;
 import ca.sqlpower.object.SPLabel;
 import ca.sqlpower.object.SPObject;
+import ca.sqlpower.architect.swingui.ArchitectTheme.Palette;
 import ca.sqlpower.object.annotation.Constructor;
 import ca.sqlpower.object.annotation.ConstructorParameter;
 import ca.sqlpower.object.annotation.ConstructorParameter.ParameterType;
@@ -96,9 +97,12 @@ public class PlayPenLabel extends DraggablePlayPenComponent {
             } else {
                 g2.setColor(label.getBorderColour());
             }
+            Palette palette = ArchitectTheme.getPalette(getPlayPen());
+            Color defaultText = label.getBackgroundColour() == null ? palette.text : Color.BLACK;
+            Color textBackground = label.getBackgroundColour() == null ? palette.canvas : label.getBackgroundColour();
             g2.drawRect(0, 0, getWidth(), getHeight());
             g2.translate(insets.left, insets.top);
-            g2.setColor(Color.BLACK);
+            g2.setColor(defaultText);
             
             if (label.getText() == null) {
                 return;
@@ -108,8 +112,10 @@ public class PlayPenLabel extends DraggablePlayPenComponent {
             FontMetrics fm = g2.getFontMetrics();
             int textHeight = fm.getHeight() * textToRender.length;
             
-            if (label.getForegroundColour() == null) {
-                g2.setColor(Color.BLACK);
+            if (label.getBackgroundColour() == null) {
+                g2.setColor(ArchitectTheme.readable(label.getForegroundColour(), textBackground, defaultText));
+            } else if (label.getForegroundColour() == null) {
+                g2.setColor(defaultText);
             } else {
                 g2.setColor(label.getForegroundColour());
             }

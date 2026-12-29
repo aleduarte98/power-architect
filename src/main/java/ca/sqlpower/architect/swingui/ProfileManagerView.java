@@ -491,7 +491,7 @@ public class ProfileManagerView extends JPanel implements ProfileChangeListener,
             showingRows.add(myRowComponent);
         }
 
-        scrollPane.getViewport().setBackground(Color.WHITE);
+        scrollPane.getViewport().setBackground(javax.swing.UIManager.getColor("Table.background"));
         scrollPane.getViewport().setFocusable(true);
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         add(scrollPane, BorderLayout.CENTER);

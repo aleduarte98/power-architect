@@ -40,7 +40,7 @@ public class EditCriticSettingsAction extends AbstractArchitectAction {
     private CriticSettingsPanelFactory settingsPanelFactory = new CriticSettingsPanelFactory();
     
     public EditCriticSettingsAction(ArchitectFrame frame) {
-        super(frame, "Validation Manager...", "Display the settings of the validation framework.");
+        super(frame, ca.sqlpower.architect.swingui.Messages.getString("UI.validationManager"), ca.sqlpower.architect.swingui.Messages.getString("UI.validationManagerTip"));
     }
 
     @Override

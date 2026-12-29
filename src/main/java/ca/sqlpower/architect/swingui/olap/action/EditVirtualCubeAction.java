@@ -49,7 +49,7 @@ public class EditVirtualCubeAction extends AbstractArchitectAction{
         super(
                 session,
                 pp,
-                "Virtual Cube Properties...",
+                ca.sqlpower.architect.swingui.Messages.getString("UI.olap.virtualCubePropertiesMenu"),
                 "Edit the properties of "+vCube.getName()+" in a dialog",
                 (String) null);
         this.dialogOwner = SwingUtilities.getWindowAncestor(pp);
@@ -58,7 +58,7 @@ public class EditVirtualCubeAction extends AbstractArchitectAction{
 
     public void actionPerformed(ActionEvent e) {
         DataEntryPanel panel = new VirtualCubeEditPanel(vCube);
-        JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, "Virtual Cube Properties", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+        JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.virtualCubeProperties"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
         dialog.setLocationRelativeTo(getSession().getArchitectFrame());
         dialog.setVisible(true);
     }

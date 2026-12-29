@@ -47,13 +47,13 @@ public class OLAPEditAction extends AbstractArchitectAction {
     private final boolean newSchema;
     
     public OLAPEditAction(ArchitectSwingSession session, OLAPSession olapSession) {
-        super(session, olapSession == null ? "New Schema..." : olapSession.getSchema().getName(), "Edit OLAP schema");
+        super(session, olapSession == null ? ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newSchema") : olapSession.getSchema().getName(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.editSchema"));
         this.olapSession = olapSession;
         newSchema = olapSession == null; 
     }
     
     public OLAPEditAction(ArchitectFrame frame, OLAPSession olapSession) {
-        super(frame, olapSession == null ? "New Schema..." : olapSession.getSchema().getName(), "Edit OLAP schema");
+        super(frame, olapSession == null ? ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newSchema") : olapSession.getSchema().getName(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.editSchema"));
         this.olapSession = olapSession;
         newSchema = olapSession == null; 
     }
@@ -104,7 +104,7 @@ public class OLAPEditAction extends AbstractArchitectAction {
                 JDialog schemaEditDialog = DataEntryPanelBuilder.createDataEntryPanelDialog(
                         schemaEditPanel,
                         frame,
-                        "New Schema Properties",
+                        ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newSchemaProperties"),
                         DataEntryPanelBuilder.OK_BUTTON_LABEL,
                         okCall,
                         cancelCall);

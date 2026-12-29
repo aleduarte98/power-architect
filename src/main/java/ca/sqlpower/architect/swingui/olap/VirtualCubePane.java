@@ -66,21 +66,21 @@ public class VirtualCubePane extends OLAPPane<VirtualCube, OLAPObject> {
             model.setCubeUsage(new CubeUsages());
         }
         PaneSection<CubeUsage> cubeSection =
-            new OLAPPaneSection<CubeUsage>(CubeUsage.class, model.getCubeUsage().getCubeUsages(), "Cube Usages:") {
+            new OLAPPaneSection<CubeUsage>(CubeUsage.class, model.getCubeUsage().getCubeUsages(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cubeUsages")) {
 
             public void addItem(int idx, CubeUsage item) {
                 VirtualCubePane.this.model.getCubeUsage().addCubeUsage(idx, item);
             }
         };
         PaneSection<VirtualCubeDimension> dimensionSection =
-            new OLAPPaneSection<VirtualCubeDimension>(VirtualCubeDimension.class, model.getDimensions(), "Dimensions:") {
+            new OLAPPaneSection<VirtualCubeDimension>(VirtualCubeDimension.class, model.getDimensions(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimensions")) {
 
             public void addItem(int idx, VirtualCubeDimension item) {
                 VirtualCubePane.this.model.addDimension(idx, item);
             }
         };
         PaneSection<VirtualCubeMeasure> measureSection =
-            new OLAPPaneSection<VirtualCubeMeasure>(VirtualCubeMeasure.class, model.getMeasures(), "Measures:") {
+            new OLAPPaneSection<VirtualCubeMeasure>(VirtualCubeMeasure.class, model.getMeasures(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.measures")) {
             
             public void addItem(int idx, VirtualCubeMeasure item) {
                 VirtualCubePane.this.model.addMeasure(idx, item);

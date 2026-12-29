@@ -86,16 +86,16 @@ public class MeasureEditPanel implements ValidatableDataEntryPanel {
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append(status, 3);
-        builder.append("Name", name = new JTextField(measure.getName()));
-        builder.append("Caption", captionField = new JTextField(measure.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), name = new JTextField(measure.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(measure.getCaption()));
         
         String[] rolapAggregates = new String[] {"sum", "count", "min", "max", "avg", "distinct-count"} ;
-        builder.append("Aggregator", aggregator = new JComboBox(rolapAggregates));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.aggregator"), aggregator = new JComboBox(rolapAggregates));
         if (measure.getAggregator() != null) {
             aggregator.setSelectedItem(measure.getAggregator());
         }
         
-        builder.appendSeparator("Value");
+        builder.appendSeparator(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.value"));
         
         Action radioButtonsAction = new AbstractAction() {
             public void actionPerformed(ActionEvent arg0) {
@@ -107,10 +107,10 @@ public class MeasureEditPanel implements ValidatableDataEntryPanel {
         
         columnRadioButton = new JRadioButton();
         columnRadioButton.setAction(radioButtonsAction);
-        columnRadioButton.setText("Use Column");
+        columnRadioButton.setText(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.useColumn"));
         expRadioButton = new JRadioButton();
         expRadioButton.setAction(radioButtonsAction);
-        expRadioButton.setText("Use Expression");
+        expRadioButton.setText(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.useExpression"));
         
         ButtonGroup buttonGroup = new ButtonGroup();
         buttonGroup.add(columnRadioButton);
@@ -126,9 +126,9 @@ public class MeasureEditPanel implements ValidatableDataEntryPanel {
         SQLTable cubeTable = OLAPUtil.tableForCube(parentCube);
         boolean enableColumns = false;
         if (cubeTable == null) {
-            columnChooser.addItem("Parent Cube has no table");
+            columnChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cubeNoTable"));
         } else if (cubeTable.getColumns().isEmpty()) {
-            columnChooser.addItem("Parent Cube table has no columns");
+            columnChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cubeNoColumns"));
         } else {
             columnChooser.setModel(new SQLObjectComboBoxModel(cubeTable, SQLColumn.class));
             columnRadioButton.doClick();

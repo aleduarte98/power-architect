@@ -54,7 +54,7 @@ public class CompareDMDialog extends JDialog {
     class CancelCompareAction extends AbstractAction {
         final JDialog dialog;
         CancelCompareAction(JDialog d) {
-            super("Cancel");
+            super(Messages.getString("UI.cancel"));
             dialog = d;
         }
         

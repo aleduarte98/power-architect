@@ -168,7 +168,7 @@ public class SQLScriptDialog extends JDialog {
 		sqlDoc = new DefaultStyledDocument();
 
 		SimpleAttributeSet att = new SimpleAttributeSet();
-		StyleConstants.setForeground(att, Color.black);
+		StyleConstants.setForeground(att, javax.swing.UIManager.getColor("TextPane.foreground"));
 
 		for (DDLStatement ddl : statements){
 			try {

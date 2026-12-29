@@ -33,7 +33,7 @@ import ca.sqlpower.swingui.DataEntryPanel;
 public class CreateMeasureAction extends CreateOLAPChildAction<CubePane, Measure> {
     
     public CreateMeasureAction(ArchitectSwingSession session, PlayPen olapPlayPen) {
-        super(session, olapPlayPen, "Measure", CubePane.class, "Cube", 'm', OSUtils.MEASURE_ADD_ICON);
+        super(session, olapPlayPen, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.measure"), CubePane.class, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cube"), 'm', OSUtils.MEASURE_ADD_ICON);
     }
 
     @Override

@@ -106,12 +106,12 @@ public class CubeEditPanel implements ValidatableDataEntryPanel {
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append(status, 3);
-        builder.append("Name", nameField = new JTextField(cube.getName()));
-        builder.append("Caption", captionField = new JTextField(cube.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), nameField = new JTextField(cube.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(cube.getCaption()));
         // default measure is optional so we need to add in a null option
         List<Measure> measures = new ArrayList<Measure>(cube.getMeasures());
         measures.add(0, null);
-        builder.append("Default Measure", defMeasure = new JComboBox(measures.toArray()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.defaultMeasure"), defMeasure = new JComboBox(measures.toArray()));
         defMeasure.setRenderer(new OLAPObjectListCellRenderer());
         for (Measure ms : cube.getMeasures()) {
             if (ms.getName().equals(cube.getDefaultMeasure())) {
@@ -120,16 +120,16 @@ public class CubeEditPanel implements ValidatableDataEntryPanel {
             }
         }
         
-        final JButton viewEditButton = new JButton(new AbstractAction("Edit...") {
+        final JButton viewEditButton = new JButton(new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.edit")) {
             public void actionPerformed(ActionEvent e) {
                 JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(new ViewEntryPanel(
-                        playPen.getSession(), getDatabase(), CubeEditPanel.this), playPen, "View Builder", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+                        playPen.getSession(), getDatabase(), CubeEditPanel.this), playPen, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.viewBuilder"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
                 dialog.pack();
                 dialog.setVisible(true);        
             }
         });
         
-        builder.appendSeparator("Fact Table");
+        builder.appendSeparator(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.factTable"));
         tableChooser = new JComboBox(new Vector<SQLTable>(tables));
 
         final JScrollPane selectStatementsPane = new JScrollPane(selectStatements = new JTextArea("", 4, 30));
@@ -145,10 +145,10 @@ public class CubeEditPanel implements ValidatableDataEntryPanel {
         
         tableRadioButton = new JRadioButton();
         tableRadioButton.setAction(radioButtonsAction);
-        tableRadioButton.setText("Use Existing Table");
+        tableRadioButton.setText(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.useTable"));
         viewRadioButton = new JRadioButton();
         viewRadioButton.setAction(radioButtonsAction);
-        viewRadioButton.setText("Use View");
+        viewRadioButton.setText(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.useView"));
         
         ButtonGroup buttonGroup = new ButtonGroup();
         buttonGroup.add(tableRadioButton);
@@ -160,8 +160,8 @@ public class CubeEditPanel implements ValidatableDataEntryPanel {
         factBuilder.append(tableRadioButton, 5);
         factBuilder.append("", tableChooser, 3);
         factBuilder.append(viewRadioButton, 5); 
-        factBuilder.append("", new JLabel("Alias"), viewAlias = new JTextField());
-        factBuilder.append("", new JLabel("SELECT Statements"), 3);
+        factBuilder.append("", new JLabel(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.alias")), viewAlias = new JTextField());
+        factBuilder.append("", new JLabel(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.selectStatements")), 3);
         factBuilder.append("", selectStatementsPane, 3);
         
         factBuilder.append("", viewEditButton);
@@ -186,7 +186,7 @@ public class CubeEditPanel implements ValidatableDataEntryPanel {
                 selectStatements.append(selects.get(0).getText());
             }
         } else if (tables.isEmpty()) {
-            tableChooser.addItem("Database has no tables");
+            tableChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.noTables"));
             viewRadioButton.doClick();
             tableRadioButton.setEnabled(false);
             tableChooser.setEnabled(false);

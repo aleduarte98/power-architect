@@ -81,9 +81,9 @@ public class DimensionEditPanel implements ValidatableDataEntryPanel {
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append(status, 3);
-        builder.append("Name", nameField = new JTextField(dimension.getName()));
-        builder.append("Caption", captionField = new JTextField(dimension.getCaption()));
-        builder.append("Type", typeBox = new JComboBox(DimensionType.values()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), nameField = new JTextField(dimension.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(dimension.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.type"), typeBox = new JComboBox(DimensionType.values()));
         
         if (dimension.getType() != null) {
             typeBox.setSelectedItem(DimensionType.valueOf(dimension.getType()));
@@ -97,16 +97,16 @@ public class DimensionEditPanel implements ValidatableDataEntryPanel {
         
         // private dimensions only.
         if (dimension.getParent() instanceof Cube) {
-            builder.append("Foreign Key", foreignKeyChooser = new JComboBox());
+            builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.foreignKey"), foreignKeyChooser = new JComboBox());
             handler.addValidateObject(foreignKeyChooser, new NotNullValidator("Foreign key"));
 
             Cube cube = (Cube) dimension.getParent();
             SQLTable factTable = OLAPUtil.tableForCube(cube);
             if (factTable == null) {
-                foreignKeyChooser.addItem("Parent Cube has no fact table");
+                foreignKeyChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.noFactTable"));
                 foreignKeyChooser.setEnabled(false);
             } else if (factTable.getColumns().isEmpty()) {
-                foreignKeyChooser.addItem("Parent Cube Fact table has no columns");
+                foreignKeyChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.noFactColumns"));
                 foreignKeyChooser.setEnabled(false);
             } else {
                 foreignKeyChooser.setModel(new SQLObjectComboBoxModel(factTable, SQLColumn.class));

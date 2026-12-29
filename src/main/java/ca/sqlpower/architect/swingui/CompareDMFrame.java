@@ -81,7 +81,7 @@ public class CompareDMFrame extends JDialog {
 		
 		SimpleAttributeSet att = new SimpleAttributeSet();
 		
-		StyleConstants.setForeground(att, Color.black);
+		StyleConstants.setForeground(att, javax.swing.UIManager.getColor("TextPane.foreground"));
 		StyleConstants.setFontSize(att,leftOutputArea.getFont().getSize() * 2);
 
 		try {

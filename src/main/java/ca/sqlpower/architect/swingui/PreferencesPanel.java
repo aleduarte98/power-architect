@@ -35,6 +35,7 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileFilter;
 
+import ca.sqlpower.architect.ArchitectLocale;
 import ca.sqlpower.architect.ArchitectSession;
 import ca.sqlpower.architect.CoreUserSettings;
 import ca.sqlpower.architect.LocaleChooser;
@@ -85,7 +86,8 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
 	}
 
 	public void setup() {
-		setLayout(new FormLayout(5,5));
+		setLayout(new FormLayout(12,10));
+		setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 12, 12, 12));
 		// line 1
 		add(new JLabel(Messages.getString("PreferencesPanel.plDotIniFileLabel"))); //$NON-NLS-1$
 		JPanel plIniPanel = new JPanel();
@@ -115,7 +117,7 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
 		// line 4
 		add(new JLabel(Messages.getString("PreferencesPanel.playpenAntialiasingLabel"))); //$NON-NLS-1$
 		JPanel playPenAntialiasPanel = new JPanel();
-		playPenAntialiasPanel.setLayout(new FlowLayout());
+		playPenAntialiasPanel.setLayout(new FlowLayout(FlowLayout.LEADING, 5, 0));
 		ButtonGroup playPenAntialiasGroup = new ButtonGroup();
 		playPenAntialiasGroup.add(playPenAntialiasOn = new JRadioButton(Messages.getString("PreferencesPanel.onOption"))); //$NON-NLS-1$
 		playPenAntialiasGroup.add(playPenAntialiasOff = new JRadioButton(Messages.getString("PreferencesPanel.offOption"))); //$NON-NLS-1$
@@ -126,7 +128,7 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
         //line 5
         add(new JLabel(Messages.getString("PreferencesPanel.errorReportingLabel"))); //$NON-NLS-1$
         JPanel exceptionReportPanel = new JPanel();
-        exceptionReportPanel.setLayout(new FlowLayout());
+        exceptionReportPanel.setLayout(new FlowLayout(FlowLayout.LEADING, 5, 0));
         ButtonGroup exceptionReportGroup = new ButtonGroup();
         exceptionReportGroup.add(exceptionReportOn = new JRadioButton(Messages.getString("PreferencesPanel.onOption"))); //$NON-NLS-1$
         exceptionReportGroup.add(exceptionReportOff = new JRadioButton(Messages.getString("PreferencesPanel.offOption"))); //$NON-NLS-1$
@@ -136,7 +138,7 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
         //line 6
         add(new JLabel(Messages.getString("PreferencesPanel.showWelcomScreenLabel"))); //$NON-NLS-1$
         JPanel showWelcomePanel = new JPanel();
-        showWelcomePanel.setLayout(new FlowLayout());
+        showWelcomePanel.setLayout(new FlowLayout(FlowLayout.LEADING, 5, 0));
         ButtonGroup showWelcomeGroup = new ButtonGroup();
         showWelcomeGroup.add(showWelcomeOn = new JRadioButton(Messages.getString("PreferencesPanel.yesOption"))); //$NON-NLS-1$
         showWelcomeGroup.add(showWelcomeOff = new JRadioButton(Messages.getString("PreferencesPanel.noOption"))); //$NON-NLS-1$
@@ -146,7 +148,7 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
         //line 7
         add(new JLabel(Messages.getString("PreferencesPanel.checkForUpdates"))); //$NON-NLS-1$
         JPanel checkUpdatesPanel = new JPanel();
-        checkUpdatesPanel.setLayout(new FlowLayout());
+        checkUpdatesPanel.setLayout(new FlowLayout(FlowLayout.LEADING, 5, 0));
         ButtonGroup checkUpdatesGroup = new ButtonGroup();
         checkUpdatesGroup.add(updateCheckOn = new JRadioButton(Messages.getString("PreferencesPanel.onOption"))); //$NON-NLS-1$
         checkUpdatesGroup.add(updateCheckOff = new JRadioButton(Messages.getString("PreferencesPanel.offOption"))); //$NON-NLS-1$
@@ -156,7 +158,7 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
         // line 8
 //      adding languages which is currently supported by power architect
         add(new JLabel(Messages.getString("PreferencesPanel.defaultLanguage"))); //$NON-NLS-1$
-        Locale locale = new Locale (us.getSwingSettings().getString(ArchitectSwingUserSettings.DEFAULT_LOCALE, ""));
+        Locale locale = ArchitectLocale.resolve(us.getSwingSettings().getString(ArchitectSwingUserSettings.DEFAULT_LOCALE, ""));
         languageCombo = new LocaleChooser(locale);
         add(languageCombo);
 	}
@@ -185,17 +187,13 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
         } else {
             updateCheckOff.setSelected(true);
         }
-        if (us.getSwingSettings().getString(ArchitectSwingUserSettings.DEFAULT_LOCALE, "") != null) {
-            us.setDefaultLocale(new Locale(us.getSwingSettings().getString(ArchitectSwingUserSettings.DEFAULT_LOCALE, "")));
-            languageCombo.setLocale(us.getDefaultLocale(), true);
-        } else {
-            languageCombo.setLocale(Locale.getDefault(),true);
-        }
+        languageCombo.setLocale(ArchitectLocale.resolve(
+                us.getSwingSettings().getString(ArchitectSwingUserSettings.DEFAULT_LOCALE, "")), true); //$NON-NLS-1$
 	}
 
 	public boolean applyChanges() {
-	    if (!languageCombo.getLocale().toString().equalsIgnoreCase(us.getSwingSettings().getString(ArchitectSwingUserSettings.DEFAULT_LOCALE,""))) {
-	        JOptionPane.showMessageDialog(this,Messages.getString("PreferencesPanel.LocaleChangedMsg"), "Default Language", JOptionPane.INFORMATION_MESSAGE);
+	    if (!languageCombo.getLocale().getLanguage().equalsIgnoreCase(us.getSwingSettings().getString(ArchitectSwingUserSettings.DEFAULT_LOCALE,""))) {
+	        JOptionPane.showMessageDialog(this,Messages.getString("PreferencesPanel.LocaleChangedMsg"), Messages.getString("UI.defaultLanguage"), JOptionPane.INFORMATION_MESSAGE);
 	    }
 		context.setPlDotIniPath(plIniName.getText());
 		us.getETLUserSettings().setString(ETLUserSettings.PROP_ETL_LOG_PATH,etlLogFileName.getText());
@@ -207,7 +205,7 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
         for (ArchitectSession session: context.getSessions()) {
             ((ArchitectSwingSession)session).getPlayPen().setRenderingAntialiased(playPenAntialiasOn.isSelected());
         }
-        us.getSwingSettings().setString(ArchitectSwingUserSettings.DEFAULT_LOCALE, languageCombo.getLocale().toString());
+        us.getSwingSettings().setString(ArchitectSwingUserSettings.DEFAULT_LOCALE, languageCombo.getLocale().getLanguage());
 		return true;
 	}
 

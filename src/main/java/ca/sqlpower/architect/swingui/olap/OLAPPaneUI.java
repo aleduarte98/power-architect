@@ -27,8 +27,11 @@ import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.font.FontRenderContext;
+import java.awt.geom.Area;
+import java.awt.geom.RoundRectangle2D;
 import java.beans.PropertyChangeEvent;
 
 import javax.swing.Icon;
@@ -37,6 +40,8 @@ import org.apache.log4j.Logger;
 
 import ca.sqlpower.architect.olap.OLAPObject;
 import ca.sqlpower.architect.olap.OLAPUtil;
+import ca.sqlpower.architect.swingui.ArchitectTheme;
+import ca.sqlpower.architect.swingui.ArchitectTheme.Palette;
 import ca.sqlpower.architect.swingui.ContainerPane;
 import ca.sqlpower.architect.swingui.ContainerPaneUI;
 import ca.sqlpower.architect.swingui.PlayPenComponent;
@@ -79,7 +84,12 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
     /**
      * The width and height of the arc for a rounded rectangle container. 
      */
-    private static final int ARC_LENGTH = 10;
+    private static final int ROUNDED_ARC_LENGTH = 16;
+
+    /**
+     * The width and height of the arc for the corners of all other panes.
+     */
+    private static final int ARC_LENGTH = 4;
     
     /**
      * Dashed and normal strokes for different line styles.
@@ -101,7 +111,7 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
 
     private static final int ICON_TITLE_HGAP = 5;
     
-    private Color selectedColor = new Color(204, 204, 255);
+    private static final BasicStroke SELECTED_STROKE = new BasicStroke(2.0f);
     
     protected OLAPPane<T, C> olapPane;
     
@@ -203,12 +213,6 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
         }
         
 
-        //builds a little buffer to reduce the clipping problem
-        //this only seams to work at a non-zoomed level. This could 
-        //use a little work (better fix)
-        g2.setColor(Color.WHITE);
-        g2.fillRect(0, 0, op.getWidth(), op.getHeight());
-
         int width = op.getWidth() - 1;
         int height = op.getHeight();
 
@@ -225,22 +229,16 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
         int ascent = metrics.getAscent();
         int y = 0;
 
-        g2.setColor(op.getPlayPen().getBackground());
-        g2.fillRect(0, 0, width, height);
-        // no need to reset to foreground: next operation always changes the colour
-
-        if (op.isSelected()) {
-            g2.setColor(op.getBackgroundColor().darker());
-        } else {
-            g2.setColor(op.getBackgroundColor());
-        }
-        if (op.isRounded()) {
-            g2.fillRoundRect(0, 0, width, fontHeight, ARC_LENGTH, ARC_LENGTH);
-        } else {
-            g2.fillRect(0, 0, width, fontHeight);
-        }
-
-        g2.setColor(op.getForegroundColor());
+        Palette palette = ArchitectTheme.getPalette(op.getPlayPen());
+        int arc = op.isRounded() ? ROUNDED_ARC_LENGTH : ARC_LENGTH;
+        Shape outline = new RoundRectangle2D.Double(0, 0, width, height - 1, arc, arc);
+        g2.setColor(palette.surface);
+        g2.fill(outline);
+        Area header = new Area(outline);
+        header.intersect(new Area(new Rectangle(0, 0, width + 1, fontHeight + GAP)));
+        g2.setColor(ArchitectTheme.headerColour(op, palette));
+        g2.fill(header);
+        g2.setColor(ArchitectTheme.headerTextColour(op, palette));
 
         Icon icon = OSUtils.iconFor(op.getModel());
         icon.paintIcon(null, g2, 0, 0);
@@ -248,7 +246,7 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
         // print containerPane name
         g2.drawString(op.getModel().getName(), icon.getIconWidth() + ICON_TITLE_HGAP, y += ascent); // XXX should add font height, no?
 
-        g2.setColor(Color.BLACK);
+        g2.setColor(palette.border);
         
         y += GAP + BOX_LINE_THICKNESS;
         
@@ -256,6 +254,7 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
         boolean firstSection = true;
         for(PaneSection<? extends C> ps : olapPane.getSections()) {
             if (!firstSection) {
+                g2.setColor(palette.border);
                 g2.drawLine(
                         0,     y + (INTER_SECTION_GAP + fontHeight - ascent) / 2,
                         width, y + (INTER_SECTION_GAP + fontHeight - ascent) / 2);
@@ -266,14 +265,12 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
         }
         
         // draw box around the component
-        g2.setColor(Color.BLACK);
-        if (op.isRounded()) {
-            g2.drawRoundRect(0, fontHeight+GAP, width, 
-                    height-(fontHeight+GAP+BOX_LINE_THICKNESS), ARC_LENGTH, ARC_LENGTH);
-        } else {
-            g2.drawRect(0, fontHeight+GAP, width,
-                    height-(fontHeight+GAP+BOX_LINE_THICKNESS));
+        g2.setColor(palette.border);
+        if (op.isSelected()) {
+            g2.setStroke(SELECTED_STROKE);
+            g2.setColor(palette.selection);
         }
+        g2.draw(outline);
         
         g2.setStroke(oldStroke);
         
@@ -523,17 +520,19 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
         
         int y = startY;
         
+        Palette palette = ArchitectTheme.getPalette(cp.getPlayPen());
+        Color textColour = ArchitectTheme.readable(cp.getForegroundColor(), palette.surface, palette.text);
         int hwidth = width - cp.getMargin().right - cp.getMargin().left - BOX_LINE_THICKNESS*2;
-        g.setColor(cp.getForegroundColor());
+        g.setColor(textColour);
         
         if (ps.getTitle() != null) {
             if (cp.isSectionSelected(ps)) {
                 if (logger.isDebugEnabled()) logger.debug("Section " + ps.getTitle() + " is selected"); //$NON-NLS-1$ //$NON-NLS-2$
-                g.setColor(selectedColor);
+                g.setColor(palette.selectedRow);
                 g.fillRect(
                         BOX_LINE_THICKNESS + cp.getMargin().left, y-ascent+fontHeight,
                         hwidth, fontHeight);
-                g.setColor(cp.getForegroundColor());
+                g.setColor(textColour);
             }
 
             g.drawString(ps.getTitle(), BOX_LINE_THICKNESS, y += fontHeight);
@@ -551,11 +550,11 @@ public abstract class OLAPPaneUI<T extends OLAPObject, C extends OLAPObject> ext
         for (C item : ps.getItems()) {
             if (cp.isItemSelected(item)) {
                 if (logger.isDebugEnabled()) logger.debug("Item "+i+" is selected"); //$NON-NLS-1$ //$NON-NLS-2$
-                g.setColor(selectedColor);
+                g.setColor(palette.selectedRow);
                 g.fillRect(
                         BOX_LINE_THICKNESS + cp.getMargin().left, y-ascent+fontHeight,
                         hwidth, fontHeight);
-                g.setColor(cp.getForegroundColor());
+                g.setColor(textColour);
             }
             
             if (insertionPoint != null &&

@@ -83,7 +83,7 @@ public class OLAPSchemaManager {
     
     private ArchitectSwingSession session;
 
-    private final Action editOLAPSchemaAction = new AbstractAction("Edit...") { 
+    private final Action editOLAPSchemaAction = new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.edit")) { 
         public void actionPerformed(ActionEvent e) {
             OLAPSession oSession = getSelectedOSession();
             if (oSession != null) {
@@ -92,7 +92,7 @@ public class OLAPSchemaManager {
         }
     };
 
-    private final Action removeOLAPSchemaAction = new AbstractAction("Remove") { 
+    private final Action removeOLAPSchemaAction = new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.remove")) { 
         public void actionPerformed(ActionEvent e) {
             OLAPSession oSession = getSelectedOSession();
             if (oSession != null) {
@@ -100,7 +100,7 @@ public class OLAPSchemaManager {
                 int option = JOptionPane.showConfirmDialog(
                         d,
                         "Do you want to delete this OLAP Schema? " + schema.getName(), //$NON-NLS-1$
-                        "Remove", 
+                        ca.sqlpower.architect.swingui.Messages.getString("UI.olap.remove"), 
                         JOptionPane.YES_NO_OPTION);
                 if (option != JOptionPane.YES_OPTION) {
                     return;
@@ -119,7 +119,7 @@ public class OLAPSchemaManager {
         }
     };
 
-    private final Action exportSchemaAction = new AbstractAction("Export...") {
+    private final Action exportSchemaAction = new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.export")) {
         public void actionPerformed(ActionEvent e) {
             OLAPSession oSession = getSelectedOSession();
             if (oSession != null) {
@@ -195,7 +195,7 @@ public class OLAPSchemaManager {
         }
 
         currentOwner = owner;
-        d.setTitle("OLAP Schema Manager"); 
+        d.setTitle(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schemaManager")); 
         d.getContentPane().add(panel);
         d.pack();
         d.setLocationRelativeTo(owner);
@@ -254,12 +254,12 @@ public class OLAPSchemaManager {
         ButtonStackBuilder bsb = new ButtonStackBuilder();
 
         JButton newOLAPSchemaButton = new JButton(new OLAPEditAction(session, null));
-        newOLAPSchemaButton.setText("New...");
+        newOLAPSchemaButton.setText(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.new"));
         bsb.addGridded(newOLAPSchemaButton);
         bsb.addRelatedGap();
         
         JButton importOLAPSchemaButton = new JButton(new ImportSchemaAction(session));
-        importOLAPSchemaButton.setText("Import...");
+        importOLAPSchemaButton.setText(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.import"));
         bsb.addGridded(importOLAPSchemaButton);
         bsb.addGridded(new JButton(exportSchemaAction));
         bsb.addRelatedGap();
@@ -300,7 +300,7 @@ public class OLAPSchemaManager {
 
         @Override
         public String getColumnName(int columnIndex) {
-            return "Schema";
+            return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schema");
         }
 
         @Override

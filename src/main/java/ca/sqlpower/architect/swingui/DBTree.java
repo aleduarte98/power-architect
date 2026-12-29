@@ -553,7 +553,7 @@ public class DBTree extends JTree implements DragSourceListener {
 		    final SPObjectSnapshot<?> snapshot = (SPObjectSnapshot<?>) p.getLastPathComponent();
 		    newMenu.addSeparator();
 
-		    newMenu.add(new AbstractAction("Update to latest changes") {
+		    newMenu.add(new AbstractAction(Messages.getString("UI.updateSnapshot")) {
 		        @Override
 		        public void actionPerformed(ActionEvent e) {
 		            session.createUpdateSnapshotRunnable(snapshot).run();

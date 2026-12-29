@@ -47,7 +47,7 @@ public class EditMeasureAction extends AbstractArchitectAction{
     private final Window dialogOwner;
 
     public EditMeasureAction(ArchitectSwingSession session, Measure measure, PlayPen pp) {
-        super(session, pp, "Measure Properties...", "Edit the properties of "+measure.getName()+" in a dialog", (String) null);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.measurePropertiesMenu"), "Edit the properties of "+measure.getName()+" in a dialog", (String) null);
         this.dialogOwner = SwingUtilities.getWindowAncestor(pp);
         this.measure = measure;
     }
@@ -55,7 +55,7 @@ public class EditMeasureAction extends AbstractArchitectAction{
     public void actionPerformed(ActionEvent e) {
         try {
             DataEntryPanel panel = new MeasureEditPanel(measure);
-            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, "Measure Properties", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.measureProperties"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
             dialog.setLocationRelativeTo(getSession().getArchitectFrame());
             dialog.setVisible(true);
         } catch (SQLObjectException ex) {

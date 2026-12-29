@@ -91,7 +91,7 @@ public class PreferencesEditor {
         JPanel p = new JPanel(new BorderLayout());
         p.add(createLabelPanel(session), BorderLayout.NORTH);
         p.add(dsTypeEditor.getPanel(), BorderLayout.CENTER);
-        tp.add("Local " + Messages.getString("PreferencesEditor.jdbcDriversSection"), p); //$NON-NLS-1$
+        tp.add(Messages.getString("PreferencesEditor.jdbcDriversSection"), p); //$NON-NLS-1$
     
         final DefaultColumnPanel defaultColumnPanel = new DefaultColumnPanel(session.getContext());
         tp.add(Messages.getString("PreferencesEditor.defaultColumnSection"),defaultColumnPanel);
@@ -194,8 +194,8 @@ public class PreferencesEditor {
         JLabel label = new JLabel();
         label.setText((session.isEnterpriseSession() ? 
                 "Enterprise Server JDBCDrivers on " + ((ArchitectSwingSessionImpl) session).getServerName() 
-                :"Local JDBCDrivers"));
-        label.setFont(new Font("Arial", Font.BOLD, 18));
+                :Messages.getString("PreferencesEditor.jdbcDriversSection")));
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 18f));
         label.setIcon((session.isEnterpriseSession() ? SERVER_JDBCDRIVER_ICON : LOCAL_JDBCDRIVER_ICON));
         fb.add(label, "2, 1");
         

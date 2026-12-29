@@ -153,7 +153,7 @@ public class ProfileGraphPanel {
         Font bodyFont = validResultsPanel.getFont();
         Font titleFont = bodyFont.deriveFont(Font.BOLD, bodyFont.getSize() * 1.25F);
 
-        title = new JLabel("Column Name");
+        title = new JLabel(Messages.getString("UI.columnName"));
         title.setFont(titleFont);
 
         PanelBuilder pb = new PanelBuilder(displayLayout, validResultsPanel);
@@ -164,23 +164,23 @@ public class ProfileGraphPanel {
         row += 2;
         nullableLabel = makeInfoRow(pb, "Nullable", row);
         row += 2;
-        nullCountLabel = makeInfoRow(pb, "Null Count", row);
+        nullCountLabel = makeInfoRow(pb, Messages.getString("UI.nullCount"), row);
         row += 2;
         nullPercentLabel = makeInfoRow(pb, "% Null Records", row);
         row += 2;
-        minLengthLabel = makeInfoRow(pb, "Minimum Length", row);
+        minLengthLabel = makeInfoRow(pb, Messages.getString("UI.minLength"), row);
         row += 2;
-        maxLengthLabel = makeInfoRow(pb, "Maximum Length", row);
+        maxLengthLabel = makeInfoRow(pb, Messages.getString("UI.maxLength"), row);
         row += 2;
-        uniqueCountLabel = makeInfoRow(pb, "Unique Values", row);
+        uniqueCountLabel = makeInfoRow(pb, Messages.getString("UI.uniqueValues"), row);
         row += 2;
         uniquePercentLabel = makeInfoRow(pb, "% Unique", row);
         row += 2;
-        minValue = makeInfoRow(pb, "Minimum Value", row);
+        minValue = makeInfoRow(pb, Messages.getString("UI.minValue"), row);
         row += 2;
-        maxValue = makeInfoRow(pb, "Maximum Value", row);
+        maxValue = makeInfoRow(pb, Messages.getString("UI.maxValue"), row);
         row += 2;
-        avgValue = makeInfoRow(pb, "Average Value", row);
+        avgValue = makeInfoRow(pb, Messages.getString("UI.avgValue"), row);
         row += 2;
 
         freqValueTable = new FreqValueTable(null);
@@ -198,7 +198,7 @@ public class ProfileGraphPanel {
 
         if (panel.getProfileManager().getWorkspaceContainer() instanceof ArchitectSession &&
                 ((ArchitectSession) panel.getProfileManager().getWorkspaceContainer()).isEnterpriseSession()) {
-            pb.add(new JLabel("Column Profile Notes"), cc.xy(6, 2));
+            pb.add(new JLabel(Messages.getString("UI.columnNotes")), cc.xy(6, 2));
             notesField = new JTextArea();
             notesField.setLineWrap(true);
             notesField.setWrapStyleWord(true);
@@ -218,7 +218,7 @@ public class ProfileGraphPanel {
         }
         
         invalidResultsPanel = new JPanel(new BorderLayout());
-        invalidResultsLabel = new JLabel("No error message yet");
+        invalidResultsLabel = new JLabel(Messages.getString("UI.noErrorYet"));
         invalidResultsPanel.add(invalidResultsLabel);
 
         displayArea = new JPanel(new GridLayout(1, 1));
@@ -388,7 +388,7 @@ public class ProfileGraphPanel {
         }
         int numberOfTopValues = catDataset.getColumnCount();
         if (otherDataCount > 0) {
-            catDataset.addValue(otherDataCount, col.getName(), "Other Values");
+            catDataset.addValue(otherDataCount, col.getName(), Messages.getString("UI.otherValues"));
         }
 
         String chartTitle;

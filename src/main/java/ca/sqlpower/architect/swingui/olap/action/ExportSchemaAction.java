@@ -74,12 +74,12 @@ public class ExportSchemaAction extends ProgressAction {
 
     @Override
     public String getButtonText() {
-        return "Run in Background";
+        return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.runInBackground");
     }
 
     @Override
     public String getDialogMessage() {
-        return "Creating XML";
+        return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.creatingXml");
     }
 
     @Override
@@ -106,7 +106,7 @@ public class ExportSchemaAction extends ProgressAction {
                 response = JOptionPane.showConfirmDialog(
                         null,
                         "The file " + file.getPath() +" already exists. Do you want to overwrite it?", 
-                        "File Exists", JOptionPane.YES_NO_OPTION);
+                        ca.sqlpower.architect.swingui.Messages.getString("UI.olap.fileExists"), JOptionPane.YES_NO_OPTION);
                 if (response == JOptionPane.YES_OPTION) {
                     break;
                 }

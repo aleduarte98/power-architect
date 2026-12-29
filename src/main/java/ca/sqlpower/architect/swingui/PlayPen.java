@@ -374,6 +374,54 @@ public class PlayPen extends JPanel
 	    return paintingEnabled;
 	}
 
+	/**
+	 * True for the play pens where the user edits a diagram, which follow the
+	 * theme of the application. False for the ones used for printing, exporting
+	 * and previews, which are always white.
+	 */
+	private boolean themed = false;
+
+	public void setThemed(boolean themed) {
+	    this.themed = themed;
+	    repaint();
+	}
+
+	@Override
+	public Color getBackground() {
+	    return themed ? ArchitectTheme.getPalette().canvas : super.getBackground();
+	}
+
+	/**
+	 * Creates a copy of this play pen for printing or exporting, which has a
+	 * white background and light colours whatever the theme is. Remember to
+	 * call {@link #destroy()} when you are done with it.
+	 */
+	public PlayPen createPrintableCopy(ArchitectSwingSession session) {
+	    PlayPen copy = new PlayPen(session, this);
+	    copy.setBackground(Color.WHITE);
+	    return copy;
+	}
+
+	/** Distance between the lines of the grid, at 100% zoom. */
+	private static final int GRID_SIZE = 25;
+
+	private void paintGrid(Graphics2D g2) {
+	    double step = GRID_SIZE * zoom;
+	    // too dense to be useful, for instance in the navigator window
+	    if (step * g2.getTransform().getScaleX() < 9) return;
+	    Rectangle clip = g2.getClipBounds();
+	    if (clip == null) clip = new Rectangle(0, 0, getWidth(), getHeight());
+	    g2.setColor(ArchitectTheme.getPalette().grid);
+	    for (long i = (long) (clip.x / step); i * step <= clip.x + clip.width; i++) {
+	        int x = (int) Math.round(i * step);
+	        g2.drawLine(x, clip.y, x, clip.y + clip.height);
+	    }
+	    for (long i = (long) (clip.y / step); i * step <= clip.y + clip.height; i++) {
+	        int y = (int) Math.round(i * step);
+	        g2.drawLine(clip.x, y, clip.x + clip.width, y);
+	    }
+	}
+
 	public void paintComponent(Graphics g) {
 	    if (!paintingEnabled) return;
 
@@ -382,6 +430,9 @@ public class PlayPen extends JPanel
 	    Graphics2D g2 = (Graphics2D) g;
 	    g2.setColor(this.getBackground());
 	    g2.fillRect(0, 0, this.getWidth(), this.getHeight());
+	    if (themed && ArchitectTheme.isGridVisible()) {
+	        paintGrid(g2);
+	    }
 	    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, antialiasSetting);
 
 	    if (isDebugEnabled()) {
@@ -433,7 +484,7 @@ public class PlayPen extends JPanel
 
 	    if (rubberBand != null && !rubberBand.isEmpty()) {
 	        if (logger.isDebugEnabled()) logger.debug("painting rubber band "+rubberBand); //$NON-NLS-1$
-	        g2.setColor(rubberBandColor);
+	        g2.setColor(themed ? ArchitectTheme.getPalette().selection : rubberBandColor);
 	        Composite backupComp = g2.getComposite();
 	        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.3f));
 	        g2.fillRect(rubberBand.x, rubberBand.y, rubberBand.width-1, rubberBand.height-1);
@@ -628,6 +679,8 @@ public class PlayPen extends JPanel
             zoom = prefs.getDouble("zoom", 1.0);
 		}
         viewportPosition = new Point(0, 0);
+		// White, so that printing and exporting don't depend on the theme.
+		// See setThemed(boolean).
 		this.setBackground(java.awt.Color.white);
 		contentPane = ppcp;
 		contentPane.setPlayPen(this);
@@ -2342,7 +2395,7 @@ public class PlayPen extends JPanel
 	    unzoomPoint(p);
 	    try {
             if (!addTransferable(t, p, TransferStyles.COPY)) {
-                JOptionPane.showMessageDialog(this, "Cannot paste the copied objects. Unknown object type.", "Cannot Paste Objects", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, Messages.getString("UI.pasteUnknown"), Messages.getString("UI.pasteUnknownTitle"), JOptionPane.WARNING_MESSAGE);
             }
         } catch (UnsupportedFlavorException e) {
             throw new RuntimeException("Could not paste copied object type.", e);

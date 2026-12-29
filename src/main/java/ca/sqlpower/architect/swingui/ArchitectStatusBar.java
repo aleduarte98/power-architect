@@ -19,7 +19,6 @@
 
 package ca.sqlpower.architect.swingui;
 
-import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -134,7 +133,7 @@ public class ArchitectStatusBar implements ArchitectStatusInformation {
                         (int) (getWidth() * getProgress() / getJobSize()), 
                         progressBarPanel.getHeight(), null);
                 
-                bufferG.setColor(Color.BLACK);
+                bufferG.setColor(progressBarPanel.getForeground());
                 if (getMessage() != null) {
                     
                     Font font = g.getFont();

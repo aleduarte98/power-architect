@@ -51,7 +51,7 @@ public class EditDimensionAction extends AbstractArchitectAction {
         super(
                 session,
                 pp,
-                "Dimension Properties...",
+                ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimensionPropertiesMenu"),
                 "Edit the properties of "+dimension.getName()+" in a dialog",
                 (String) null);
         this.dialogOwner = SwingUtilities.getWindowAncestor(pp);
@@ -62,7 +62,7 @@ public class EditDimensionAction extends AbstractArchitectAction {
         try {
             DataEntryPanel panel = new DimensionEditPanel(dimension);
             JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(
-                    panel, dialogOwner, "Dimension Properties", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+                    panel, dialogOwner, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimensionProperties"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
             dialog.setLocationRelativeTo(getSession().getArchitectFrame());
             dialog.setVisible(true);
         } catch (SQLObjectException ex) {

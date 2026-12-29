@@ -51,19 +51,19 @@ public class CalculatedMemberEditPanel implements DataEntryPanel {
                 "left:max(40dlu;pref), 3dlu, 150dlu:grow", "");
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
-        builder.append("Name", nameField = new JTextField(model.getName()));
-        builder.append("Caption", captionField = new JTextField(model.getCaption()));
-        builder.append("Dimension", dimensionField = new JTextField(model.getDimension()));
-        builder.append("Visible", visibleCheckBox = new JCheckBox("", model.getVisible() == null ? true : model.getVisible()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), nameField = new JTextField(model.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(model.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimension"), dimensionField = new JTextField(model.getDimension()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.visible"), visibleCheckBox = new JCheckBox("", model.getVisible() == null ? true : model.getVisible()));
         String formula = null;
         if (model.getFormula() != null) {
             formula = model.getFormula();
         } else if (model.getFormulaElement() != null) {
             formula = model.getFormulaElement().getText();
         }
-        builder.append("Formula", formulaTextArea = new JTextArea(formula, 4, 50));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.formula"), formulaTextArea = new JTextArea(formula, 4, 50));
         formulaTextArea.setLineWrap(true);
-        builder.append("Format", formatField = new JTextField(model.getFormatString()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.format"), formatField = new JTextField(model.getFormatString()));
         panel = builder.getPanel();
     }
     

@@ -88,7 +88,7 @@ class ViewEntryPanel implements DataEntryPanel {
         toolbar.addSeparator();
         toolbar.add(new JLabel(db.getName()));
         builder.append(toolbar);
-        builder.append("Row Limit", queryComponents.getRowLimitSpinner());
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.rowLimit"), queryComponents.getRowLimitSpinner());
         builder.nextLine();
         
         queryArea = queryComponents.getQueryArea();

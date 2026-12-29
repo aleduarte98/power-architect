@@ -82,19 +82,19 @@ public class HierarchyEditPanel implements ValidatableDataEntryPanel {
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append(status, 3);
-        builder.append("Name", name = new JTextField(hierarchy.getName()));
-        builder.append("Caption", captionField = new JTextField(hierarchy.getCaption()));
-        builder.append("Has All", hasAll = new JCheckBox());
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), name = new JTextField(hierarchy.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(hierarchy.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.hasAll"), hasAll = new JCheckBox());
         hasAll.setSelected(hierarchy.getHasAll() != null ? hierarchy.getHasAll() : true);
-        builder.append("All Level Name", allLevelName = new JTextField(hierarchy.getAllLevelName() != null ? hierarchy.getAllLevelName() : "All"));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.allLevelName"), allLevelName = new JTextField(hierarchy.getAllLevelName() != null ? hierarchy.getAllLevelName() : "All"));
 
-        builder.append("Table", tableChooser = new JComboBox(new Vector<SQLTable>(tables)));
-        builder.append("Primary Key", primaryKey = new JComboBox());
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.table"), tableChooser = new JComboBox(new Vector<SQLTable>(tables)));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.primaryKey"), primaryKey = new JComboBox());
         
         if (tables.isEmpty()) {
-            tableChooser.addItem("Database has no tables");
+            tableChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.noTables"));
             tableChooser.setEnabled(false);
-            primaryKey.addItem("Table not selected");
+            primaryKey.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.tableNotSelected"));
             primaryKey.setEnabled(false);
         } else {
             SQLTable t = OLAPUtil.tableForHierarchy(hierarchy);
@@ -130,7 +130,7 @@ public class HierarchyEditPanel implements ValidatableDataEntryPanel {
         boolean enableColumns = false;
         try {
             if (selectedTable.getColumns().isEmpty()) {
-                primaryKey.addItem("Table has no columns");
+                primaryKey.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.tableNoColumns"));
             } else {
             	// kind of a hack to trigger the validator.
                 primaryKey.setSelectedItem(null);

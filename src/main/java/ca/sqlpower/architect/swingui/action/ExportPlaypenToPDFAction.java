@@ -133,7 +133,7 @@ public class ExportPlaypenToPDFAction extends ProgressAction {
     
         properties.put(FILE_KEY,file);
         
-        playPen = new PlayPen(getSession(), getPlaypen());
+        playPen = getPlaypen().createPrintableCopy(getSession());
         
         // don't need this playpen to be interactive or respond to SQLObject changes
         playPen.destroy();

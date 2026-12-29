@@ -181,7 +181,7 @@ public class SearchReplace {
             }
             @Override
             public String getColumnHeading() {
-                return "Logical Name";
+                return Messages.getString("UI.logicalName");
             }
             @Override
             public boolean isEditable() {
@@ -198,7 +198,7 @@ public class SearchReplace {
             }
             @Override
             public String getColumnHeading() {
-                return "Physical Name";
+                return Messages.getString("UI.physicalName");
             }
             @Override
             public boolean isEditable() {
@@ -268,8 +268,8 @@ public class SearchReplace {
         substringMatch.setSelected(true);
 
         ButtonGroup searchAspect = new ButtonGroup();
-        searchAspect.add(logicalAspect = new JRadioButton("Logical Name"));
-        searchAspect.add(physicalAspect = new JRadioButton("Physical Name"));
+        searchAspect.add(logicalAspect = new JRadioButton(Messages.getString("UI.logicalName")));
+        searchAspect.add(physicalAspect = new JRadioButton(Messages.getString("UI.physicalName")));
         JPanel searchAspectPanel = new JPanel(new GridLayout(1, 3)); // 3 columns so it lines up with matchTypePanel
         searchAspectPanel.add(logicalAspect);
         searchAspectPanel.add(physicalAspect);

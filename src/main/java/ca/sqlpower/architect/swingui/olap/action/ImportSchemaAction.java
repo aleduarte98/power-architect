@@ -78,11 +78,11 @@ public class ImportSchemaAction extends AbstractArchitectAction {
     private static final Point INITIAL_POINT = new Point(50, 50);
     
     public ImportSchemaAction(ArchitectSwingSession session) {
-        super(session, "Import Schema...", "Imports an OLAP schema"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+        super(session, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.importSchema"), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.importSchemaTip")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
     }
     
     public ImportSchemaAction(ArchitectFrame frame) {
-        super(frame, "Import Schema...", "Imports an OLAP schema");
+        super(frame, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.importSchema"), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.importSchemaTip"));
     }
 
     public void actionPerformed(ActionEvent e) {
@@ -136,7 +136,7 @@ public class ImportSchemaAction extends AbstractArchitectAction {
                     JDialog schemaEditDialog = DataEntryPanelBuilder.createDataEntryPanelDialog(
                             schemaEditPanel,
                             frame,
-                            "New Schema Properties",
+                            ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newSchemaProperties"),
                             DataEntryPanelBuilder.OK_BUTTON_LABEL,
                             okCall,
                             cancelCall);

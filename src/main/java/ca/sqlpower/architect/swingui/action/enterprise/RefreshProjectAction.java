@@ -37,9 +37,9 @@ public class RefreshProjectAction extends AbstractAction {
     private final ArchitectFrame frame;
 
     public RefreshProjectAction(final ArchitectFrame frame) {
-        super("Refresh", REFRESH_ICON);
+        super(ca.sqlpower.architect.swingui.Messages.getString("UI.refreshProject"), REFRESH_ICON);
         this.frame = frame;
-        putValue(Action.SHORT_DESCRIPTION, "Refresh");
+        putValue(Action.SHORT_DESCRIPTION, ca.sqlpower.architect.swingui.Messages.getString("UI.refreshProject"));
         
         setEnabled(frame.getCurrentSession().isEnterpriseSession());
         

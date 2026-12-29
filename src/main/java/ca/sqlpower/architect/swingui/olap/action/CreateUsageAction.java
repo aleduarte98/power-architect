@@ -84,7 +84,7 @@ implements ActionListener, SelectionListener, CancelableListener {
             Class<P2> pane2Class,
             String name,
             Icon icon) {
-        super(session, pp, "New " + name + "...", "Create a new " + name, icon);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newChild", name), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.createNew", name), icon);
         this.pane1Class = pane1Class;
         this.pane2Class = pane2Class;
         cursorManager = getPlaypen().getCursorManager();

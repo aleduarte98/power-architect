@@ -60,13 +60,13 @@ public class PasteSelectedAction extends AbstractArchitectAction {
             if (clipboardContents != null) {
                for( PlayPenComponent comp: playPen.getSelectedItems()) {
                    if (comp instanceof TablePane && (clipboardContents instanceof SQLObjectSelection && ((SQLObjectSelection)clipboardContents).getSqlObjects()[0] instanceof SQLTable )) {
-                       JOptionPane.showMessageDialog(getSession().getArchitectFrame(), "cannot paste Table inside another Table", "Cannot Paste", JOptionPane.INFORMATION_MESSAGE);
+                       JOptionPane.showMessageDialog(getSession().getArchitectFrame(), ca.sqlpower.architect.swingui.Messages.getString("UI.cannotPasteTable"), ca.sqlpower.architect.swingui.Messages.getString("UI.cannotPaste"), JOptionPane.INFORMATION_MESSAGE);
                        return;
                    }
                }
                 playPen.pasteData(clipboardContents);
             } else {
-                JOptionPane.showMessageDialog(getSession().getArchitectFrame(), "There is no contents in the clipboard to paste.", "Clipboard empty", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(getSession().getArchitectFrame(), ca.sqlpower.architect.swingui.Messages.getString("UI.clipboardNothing"), ca.sqlpower.architect.swingui.Messages.getString("UI.clipboardEmpty"), JOptionPane.INFORMATION_MESSAGE);
             }
         } 
        

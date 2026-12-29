@@ -60,8 +60,8 @@ public class OLAPTree extends JTree{
         this.schema = schema;
         setModel(new OLAPTreeModel(schema));
         addMouseListener(new PopupListener());
-        collapseAllAction = new JTreeCollapseAllAction(this, "Collapse All");
-        expandAllAction = new JTreeExpandAllAction(this, "Expand All");
+        collapseAllAction = new JTreeCollapseAllAction(this, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.collapseAll"));
+        expandAllAction = new JTreeExpandAllAction(this, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.expandAll"));
         menuFactory = new OLAPContextMenuFactory(session, oSession);
     }
     

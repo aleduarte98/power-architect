@@ -1,14 +1,14 @@
-# Compilación con Java 24 (Windows, Git Bash)
+# Compilación con Java 24 o 25 (Windows, Git Bash)
 
 Versión modificada y no oficial de SQL Power Architect. Los cambios están en `MODIFICACIONES.txt`. Licencia: GPL v3.
 
 ## Compilar
 
-Requiere JDK 24. Los scripts usan esta estructura de carpetas:
+Requiere JDK 24 o posterior. Los scripts usan esta estructura de carpetas:
 
 ```
 trabajo/
-  build.sh  package.sh  installer.sh  MODIFICACIONES.txt   (copiados de esta carpeta)
+  build.sh  package.sh  installer.sh  *.txt   (copiados de esta carpeta)
   src/power-architect/     rama java24-oracle12c
   src/sqlpower-library/    rama java24-oracle12c
 ```
@@ -27,4 +27,11 @@ Antes de ejecutar `package.sh`, copia los drivers JDBC en `stage/jdbc/` con esto
 | `mssql-jdbc.jar` | `com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11` |
 | `hsqldb-1.8.0.9.jar` | incluido en `jdbc_drivers/` |
 
+Descomprime Eclipse Temurin JDK 25 en `dl/jdk25/`: es el Java que se incluye en la aplicación.
+
 `package.sh` crea la aplicación en `image/`. `installer.sh` crea el instalador `.exe` y necesita WiX 3.14 en `dl/wix/bin/`.
+
+## Idioma y tema
+
+- Los textos están en los archivos `messages_es.properties`. `ArchitectLauncher` elige el idioma antes de cargar ninguna otra clase.
+- `ArchitectTheme` contiene los temas claro y oscuro y los colores del diagrama. Para imprimir o exportar se usa `PlayPen.createPrintableCopy`, siempre con fondo blanco.

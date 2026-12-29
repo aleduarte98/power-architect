@@ -622,7 +622,7 @@ implements Selectable {
                 
                 getParent().rollback("Update received while dragging");
                 
-                JOptionPane.showMessageDialog(getPlayPen(), "There was an update while you were dragging");
+                JOptionPane.showMessageDialog(getPlayPen(), Messages.getString("UI.dragUpdated"));
             }
         } else {
             throw new IllegalStateException("Component is not in the middle of a drag");

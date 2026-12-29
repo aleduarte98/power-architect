@@ -47,7 +47,7 @@ public class EditHierarchyAction extends AbstractArchitectAction{
     private final Window dialogOwner;
 
     public EditHierarchyAction(ArchitectSwingSession session, Hierarchy hierarchy, PlayPen pp) {
-        super(session, pp, "Hierarchy Properties...", "Edit the properties of "+hierarchy.getName()+" in a dialog", (String) null);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.hierarchyPropertiesMenu"), "Edit the properties of "+hierarchy.getName()+" in a dialog", (String) null);
         this.dialogOwner = SwingUtilities.getWindowAncestor(pp);
         this.hierarchy = hierarchy;
     }
@@ -55,7 +55,7 @@ public class EditHierarchyAction extends AbstractArchitectAction{
     public void actionPerformed(ActionEvent e) {
         try {
             DataEntryPanel panel = new HierarchyEditPanel(hierarchy);
-            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, "Hierarchy Properties", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.hierarchyProperties"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
             dialog.setLocationRelativeTo(getSession().getArchitectFrame());
             dialog.setVisible(true);
         } catch (SQLObjectException ex) {

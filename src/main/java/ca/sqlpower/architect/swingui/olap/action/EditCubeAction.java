@@ -47,7 +47,7 @@ public class EditCubeAction extends AbstractArchitectAction{
     private final Window dialogOwner;
 
     public EditCubeAction(ArchitectSwingSession session, Cube cube, PlayPen pp) {
-        super(session, pp, "Cube Properties...", "Edit the properties of "+cube.getName()+" in a dialog", (String) null);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cubePropertiesMenu"), "Edit the properties of "+cube.getName()+" in a dialog", (String) null);
         this.dialogOwner = SwingUtilities.getWindowAncestor(pp);
         this.cube = cube;
     }
@@ -55,7 +55,7 @@ public class EditCubeAction extends AbstractArchitectAction{
     public void actionPerformed(ActionEvent e) {
         try {
             DataEntryPanel panel = new CubeEditPanel(cube, getPlaypen(), getSession());
-            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, "Cube Properties", DataEntryPanelBuilder.OK_BUTTON_LABEL);
+            JDialog dialog = DataEntryPanelBuilder.createDataEntryPanelDialog(panel, dialogOwner, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.cubeProperties"), DataEntryPanelBuilder.OK_BUTTON_LABEL);
             dialog.setLocationRelativeTo(getSession().getArchitectFrame());
             dialog.setVisible(true);
         } catch (SQLObjectException ex) {

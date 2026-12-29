@@ -141,14 +141,14 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append(status, 3);
-        builder.append("Name", name = new JTextField(level.getName()));
-        builder.append("Caption", captionField = new JTextField(level.getCaption()));
-        builder.append("Column", columnChooser = new JComboBox());
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name"), name = new JTextField(level.getName()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(level.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.column"), columnChooser = new JComboBox());
         
         if (level.getUniqueMembers() != null) {
-            builder.append("Unique Members", uniqueMembers = new JCheckBox("", level.getUniqueMembers()));
+            builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.uniqueMembers"), uniqueMembers = new JCheckBox("", level.getUniqueMembers()));
         } else {
-            builder.append("Unique Members", uniqueMembers = new JCheckBox(""));
+            builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.uniqueMembers"), uniqueMembers = new JCheckBox(""));
         }
  
         Hierarchy hierarchy = (Hierarchy) level.getParent();
@@ -157,7 +157,7 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
         
         // Currently, the levelType attribute appears to only apply to Time Dimensions
         if (dimension.getType() != null && dimension.getType().equals("TimeDimension")) {
-            builder.append("Level Type", levelType = new JComboBox(LevelType.values()));
+            builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.levelType"), levelType = new JComboBox(LevelType.values()));
             if (level.getLevelType() != null) {
                 levelType.setSelectedItem(LevelType.valueOf(level.getLevelType()));
             } else {
@@ -219,10 +219,10 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
         }
         
         if (dimensionTable == null) {
-            columnChooser.addItem("Parent hierarchy has no table");
+            columnChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.hierarchyNoTable"));
             columnChooser.setEnabled(false);
         } else if (dimensionTable.getColumns().isEmpty()) {
-            columnChooser.addItem("Parent hierarchy table has no columns");
+            columnChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.hierarchyNoColumns"));
             columnChooser.setEnabled(false);
         } else {
             columnChooser.setModel(new SQLObjectComboBoxModel(dimensionTable, SQLColumn.class));
@@ -236,9 +236,9 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
         handler = new FormValidationHandler(status, true);
         Validator validator = new OLAPObjectNameValidator((OLAPObject) level.getParent(), level, false);
         handler.addValidateObject(name, validator);
-        handler.addValidateObject(columnChooser, new NotNullValidator("Column"));
+        handler.addValidateObject(columnChooser, new NotNullValidator(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.column")));
         
-        builder.appendSeparator("Properties");
+        builder.appendSeparator(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.properties"));
         propertiesPanel = new PropertiesEditPanel(dimensionTable, handler);
         builder.append(propertiesPanel, 3);
         
@@ -304,7 +304,7 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
             for ( int i = 0; i < model.getRowCount(); i++) {
                 String propName = (String) model.getValueAt(i, 0);
                 if (propNames.contains(propName)) {
-                    return ValidateResult.createValidateResult(Status.FAIL, "Duplicate Property names.");
+                    return ValidateResult.createValidateResult(Status.FAIL, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.duplicateProperties"));
                 } else {
                     propNames.add(propName); 
                 }
@@ -322,7 +322,7 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
          */
         private final String defaultPropName = "New Property";
         
-        private final Action newPropertyAction = new AbstractAction("New...") { 
+        private final Action newPropertyAction = new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.new")) { 
             public void actionPerformed(ActionEvent e) {
                 Property prop = new Property();
                 prop.setName(defaultPropName);
@@ -330,7 +330,7 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
             }
         };
         
-        private final Action removePropertyAction = new AbstractAction("Remove...") { 
+        private final Action removePropertyAction = new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.removeMenu")) { 
             public void actionPerformed(ActionEvent e) {
                 int selectedRow = propertiesTab.getSelectedRow();
                 if (selectedRow > -1) {
@@ -439,9 +439,9 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
             @Override
             public String getColumnName(int columnIndex) {
                 if (columnIndex == 0) {
-                    return "Name";
+                    return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.name");
                 } else if (columnIndex == 1) {
-                    return "Column";
+                    return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.column");
                 } else {
                     throw new IllegalArgumentException("getColumnName: Unknow column index: " + columnIndex);
                 }
@@ -472,7 +472,7 @@ public class LevelEditPanel implements ValidatableDataEntryPanel {
                     return level.getProperties().get(rowIndex).getName();
                 } else if (columnIndex == 1) {
                     if (disableColumns) {
-                        return "Not Applicable";
+                        return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.notApplicable");
                     } else {
                         return level.getProperties().get(rowIndex).getColumn();
                     }

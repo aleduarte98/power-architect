@@ -393,7 +393,7 @@ public class JoinEntryPanel implements DataEntryPanel {
                     String invalidJoinStatement = "<html>The join specified contains cycles and cannot be specified in OLAP.\n" +
                     "Either the cycle needs to be broken by dragging in the same table to duplicate it\n" +
                     "or a view can be created to represent this join specification.";
-                    final String invalidJoinDialogHeader = "Invalid join specification";
+                    final String invalidJoinDialogHeader = ca.sqlpower.architect.swingui.Messages.getString("UI.olap.invalidJoin");
                     
                     int retType = JOptionPane.showOptionDialog(panel, invalidJoinStatement, invalidJoinDialogHeader, 
                             JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, 

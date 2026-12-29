@@ -46,7 +46,7 @@ public class ArchitectVersion extends Version {
      * Minor version number. This changes when new features appear that might
      * break forward compatibility.
      */
-    public static final String APP_VERSION_MINOR  = "1";
+    public static final String APP_VERSION_MINOR  = "2";
     
     /**
      * Tiny version number.  This number changes with each release, but resets

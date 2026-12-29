@@ -1211,11 +1211,11 @@ public class ArchitectSwingSessionImpl implements ArchitectSwingSession {
                 
                 frame.addSession(newSession);
 
-                JLabel messageLabel = new JLabel("Refreshing");
+                JLabel messageLabel = new JLabel(Messages.getString("UI.refreshing"));
                 JProgressBar progressBar = new JProgressBar();
                 progressBar.setIndeterminate(true);
                 
-                final JDialog dialog = new JDialog(frame, "Refreshing");
+                final JDialog dialog = new JDialog(frame, Messages.getString("UI.refreshing"));
                 DefaultFormBuilder builder = new DefaultFormBuilder(new FormLayout("pref:grow, 5dlu, pref"));
                 builder.setDefaultDialogBorder();
                 builder.append(messageLabel, 3);

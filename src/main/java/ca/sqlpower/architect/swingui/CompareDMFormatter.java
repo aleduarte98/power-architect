@@ -86,7 +86,7 @@ public class CompareDMFormatter {
         DIFF_STYLES.put(DiffType.RIGHTONLY, att);
 
         att = new SimpleAttributeSet();
-        StyleConstants.setForeground(att, Color.black);
+        StyleConstants.setForeground(att, javax.swing.UIManager.getColor("TextPane.foreground"));
         DIFF_STYLES.put(DiffType.SAME, att);
 
         att = new SimpleAttributeSet();

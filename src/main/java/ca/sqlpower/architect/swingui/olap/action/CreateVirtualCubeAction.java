@@ -44,7 +44,7 @@ public class CreateVirtualCubeAction extends AbstractArchitectAction {
     private final Schema schema;
 
     public CreateVirtualCubeAction(ArchitectSwingSession session, Schema schema, PlayPen pp) {
-        super(session, pp, "New Virtual Cube...", "Create a new Virtual Cube in this schema (v)", OSUtils.VIRTUAL_CUBE_ADD_ICON);
+        super(session, pp, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newVirtualCube"), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.newVirtualCubeTip"), OSUtils.VIRTUAL_CUBE_ADD_ICON);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke('v'));
         this.schema = schema;
     }
@@ -82,7 +82,7 @@ public class CreateVirtualCubeAction extends AbstractArchitectAction {
         
         @Override
         protected String getEditDialogTitle() {
-            return "Virtual Cube Properties";
+            return ca.sqlpower.architect.swingui.Messages.getString("UI.olap.virtualCubeProperties");
         }
 
         @Override

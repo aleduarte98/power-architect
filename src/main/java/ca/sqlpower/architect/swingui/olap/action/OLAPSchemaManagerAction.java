@@ -28,11 +28,11 @@ import ca.sqlpower.architect.swingui.action.AbstractArchitectAction;
 public class OLAPSchemaManagerAction extends AbstractArchitectAction {
     
     public OLAPSchemaManagerAction(ArchitectSwingSession session) {
-        super(session, "OLAP Schema Manager...", "OLAP Schema Manager");
+        super(session, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schemaManagerMenu"), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schemaManager"));
     }
     
     public OLAPSchemaManagerAction(ArchitectFrame frame) {
-        super(frame, "OLAP Schema Manager...", "OLAP Schema Manager");
+        super(frame, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schemaManagerMenu"), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.schemaManager"));
     }
 
     public void actionPerformed(ActionEvent e) {

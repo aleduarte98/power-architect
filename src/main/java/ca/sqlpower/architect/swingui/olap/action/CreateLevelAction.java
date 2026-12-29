@@ -41,7 +41,7 @@ import ca.sqlpower.swingui.DataEntryPanel;
 public class CreateLevelAction extends CreateOLAPChildAction<DimensionPane, Level> {
 
     public CreateLevelAction(ArchitectSwingSession session, PlayPen olapPlayPen) {
-        super(session, olapPlayPen, "Level", DimensionPane.class, "Hierarchy", 'l', OSUtils.LEVEL_ADD_ICON);
+        super(session, olapPlayPen, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.level"), DimensionPane.class, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.hierarchy"), 'l', OSUtils.LEVEL_ADD_ICON);
     }
 
     /**

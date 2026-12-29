@@ -58,7 +58,7 @@ public class AddCheckConstraintTableRowAction extends AbstractAction {
         DefaultTableModel model = 
             (DefaultTableModel) table.getModel();
         
-        String name = JOptionPane.showInputDialog("Define a new check constraint name.");
+        String name = JOptionPane.showInputDialog(ca.sqlpower.architect.swingui.Messages.getString("UI.checkName"));
         if (name == null || name.trim().equals("")) {
             return;
         }
@@ -69,7 +69,7 @@ public class AddCheckConstraintTableRowAction extends AbstractAction {
             return;
         }
         
-        String constraint = JOptionPane.showInputDialog("Define the check constraint condition.");
+        String constraint = JOptionPane.showInputDialog(ca.sqlpower.architect.swingui.Messages.getString("UI.checkCondition"));
         if (constraint == null || constraint.trim().equals("")) {
             return;
         }

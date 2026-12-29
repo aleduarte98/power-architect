@@ -37,7 +37,7 @@ import ca.sqlpower.swingui.LabelEditorPanel;
 public class CreateLabelAction extends AbstractArchitectAction {
 
     public CreateLabelAction(ArchitectFrame frame) {
-        super(frame, "New Label...", "New Label", "label");
+        super(frame, ca.sqlpower.architect.swingui.Messages.getString("UI.newLabel"), ca.sqlpower.architect.swingui.Messages.getString("UI.newLabelTip"), "label");
     }
 
     @Override
@@ -75,7 +75,7 @@ public class CreateLabelAction extends AbstractArchitectAction {
         
         @Override
         protected String getEditDialogTitle() {
-            return "Label Properties";
+            return ca.sqlpower.architect.swingui.Messages.getString("UI.labelProperties");
         }
 
         @Override

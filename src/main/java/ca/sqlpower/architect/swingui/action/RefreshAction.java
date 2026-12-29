@@ -76,9 +76,9 @@ public class RefreshAction extends AbstractArchitectAction {
         @Override
         protected String getMessageImpl() {
             if (dbBeingRefreshed == null) {
-                return "Refreshing selected databases.";
+                return ca.sqlpower.architect.swingui.Messages.getString("UI.refreshingDbs");
             }
-            return "Refreshing database " + dbBeingRefreshed.getName();
+            return ca.sqlpower.architect.swingui.Messages.getString("UI.refreshingDb") + " " + dbBeingRefreshed.getName();
         }
     
         @Override
@@ -128,8 +128,8 @@ public class RefreshAction extends AbstractArchitectAction {
 
     public RefreshAction(ArchitectSwingSession session) {
         super(session,
-              "Refresh",
-              "Refreshes the tree to match current structure in the selected database",
+              ca.sqlpower.architect.swingui.Messages.getString("UI.refresh"),
+              ca.sqlpower.architect.swingui.Messages.getString("UI.refreshTip"),
               new ImageIcon(RefreshAction.class.getResource("/icons/database_refresh.png")));
     }
     
@@ -138,8 +138,8 @@ public class RefreshAction extends AbstractArchitectAction {
      */
     public RefreshAction(ArchitectSwingSession session, DBTree tree) {
         super(session,
-              "Refresh",
-              "Refreshes the tree to match current structure in the selected database",
+              ca.sqlpower.architect.swingui.Messages.getString("UI.refresh"),
+              ca.sqlpower.architect.swingui.Messages.getString("UI.refreshTip"),
               new ImageIcon(RefreshAction.class.getResource("/icons/database_refresh.png")));
         dbTree = tree;
     }
@@ -159,7 +159,7 @@ public class RefreshAction extends AbstractArchitectAction {
         }
         
         if (databasesToRefresh.isEmpty()) {
-            JOptionPane.showMessageDialog(dbTree, "Please select a source database to refresh");
+            JOptionPane.showMessageDialog(dbTree, ca.sqlpower.architect.swingui.Messages.getString("UI.selectSourceDb"));
             return;
         }
 
@@ -167,17 +167,17 @@ public class RefreshAction extends AbstractArchitectAction {
         final Thread thread = new Thread(worker, "Refresh database worker");
         JProgressBar progressBar = new JProgressBar();
         progressBar.setIndeterminate(true);
-        JLabel messageLabel = new JLabel("Refreshing selected databases.");
+        JLabel messageLabel = new JLabel(ca.sqlpower.architect.swingui.Messages.getString("UI.refreshingDbs"));
         ProgressWatcher.watchProgress(progressBar, worker, messageLabel);
         
-        final JDialog dialog = new JDialog((Window)SwingUtilities.getRoot(dbTree), "Refresh");
+        final JDialog dialog = new JDialog((Window)SwingUtilities.getRoot(dbTree), ca.sqlpower.architect.swingui.Messages.getString("UI.refresh"));
         DefaultFormBuilder builder = new DefaultFormBuilder(new FormLayout("pref:grow, 5dlu, pref"));
         builder.setDefaultDialogBorder();
         builder.append(messageLabel, 3);
         builder.nextLine();
         builder.append(progressBar, 3);
         builder.nextLine();
-        builder.append(new JLabel(""), new JButton(new AbstractAction("Cancel") {
+        builder.append(new JLabel(""), new JButton(new AbstractAction(ca.sqlpower.architect.swingui.Messages.getString("UI.cancel")) {
             public void actionPerformed(ActionEvent e) {
                 worker.kill();
             }

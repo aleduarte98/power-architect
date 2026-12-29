@@ -70,16 +70,16 @@ public class DimensionUsageEditPanel implements DataEntryPanel{
         DefaultFormBuilder builder = new DefaultFormBuilder(layout);
         builder.setDefaultDialogBorder();
         builder.append(status, 3);
-        builder.append("Caption", captionField = new JTextField(dimensionUsage.getCaption()));
-        builder.append("Foreign Key", foreignKeyChooser = new JComboBox());
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.caption"), captionField = new JTextField(dimensionUsage.getCaption()));
+        builder.append(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.foreignKey"), foreignKeyChooser = new JComboBox());
 
         Cube cube = (Cube) dimensionUsage.getParent();
         SQLTable factTable = OLAPUtil.tableForCube(cube);
         if (factTable == null) {
-            foreignKeyChooser.addItem("Parent Cube has no fact table");
+            foreignKeyChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.noFactTable"));
             foreignKeyChooser.setEnabled(false);
         } else if (factTable.getColumns().isEmpty()) {
-            foreignKeyChooser.addItem("Parent Cube Fact table has no columns");
+            foreignKeyChooser.addItem(ca.sqlpower.architect.swingui.Messages.getString("UI.olap.noFactColumns"));
             foreignKeyChooser.setEnabled(false);
         } else {
             foreignKeyChooser.setModel(new SQLObjectComboBoxModel(factTable, SQLColumn.class));

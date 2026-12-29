@@ -46,6 +46,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.UIManager;
+import javax.swing.UIManager;
 
 import org.apache.log4j.Logger;
 
@@ -365,7 +366,7 @@ public class ProfileRowComponent extends JPanel implements Selectable {
                     statusLabel.setText(result.toString());
                     statusLabel.setForeground(null);
                 } else {
-                    statusLabel.setText("Waiting to be profiled...");
+                    statusLabel.setText(Messages.getString("UI.waitingProfile"));
                     statusLabel.setForeground(null);
                 }
             } else {
@@ -399,7 +400,7 @@ public class ProfileRowComponent extends JPanel implements Selectable {
                     statusLabel.setText(result.toString());
                     statusLabel.setForeground(null);
                 } else {
-                    statusLabel.setText("Waiting to be profiled...");
+                    statusLabel.setText(Messages.getString("UI.waitingProfile"));
                     statusLabel.setForeground(null);
                 }
             } else if (evt.getPropertyName().equals("exception")) {
@@ -427,7 +428,7 @@ public class ProfileRowComponent extends JPanel implements Selectable {
         this.result = result;
         this.pm = pm;
         setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        setBackground(Color.WHITE);
+        setBackground(UIManager.getColor("Table.background")); //$NON-NLS-1$
 
         add(new JLabel(tableIcon), ComponentType.ICON);
         
@@ -439,7 +440,7 @@ public class ProfileRowComponent extends JPanel implements Selectable {
             }
         
             public void focusGained(FocusEvent e) {
-                setBorder(BorderFactory.createLineBorder(Color.BLACK));
+                setBorder(BorderFactory.createLineBorder(UIManager.getColor("Component.focusedBorderColor")));
                 logger.debug("Focus gained on " + result.getProfiledObject().getName() + " bounds are " + getBounds());
             }
         });

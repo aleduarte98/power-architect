@@ -98,13 +98,8 @@ public class CoreUserSettings {
 
         swingSettings.setBoolean(ArchitectSwingUserSettings.PLAYPEN_RENDER_ANTIALIASED,
                 prefs.getBoolean(ArchitectSwingUserSettings.PLAYPEN_RENDER_ANTIALIASED, true));
-        if (getDefaultLocale() != null) {
-            String localeVal = prefs.get(ArchitectSwingUserSettings.DEFAULT_LOCALE, getDefaultLocale().getDisplayLanguage());
-            swingSettings.setString(ArchitectSwingUserSettings.DEFAULT_LOCALE,localeVal);
-            setDefaultLocale(new Locale(localeVal));
-        }  else {
-            swingSettings.setString(ArchitectSwingUserSettings.DEFAULT_LOCALE,Locale.getDefault().getDisplayName());
-        }
+        setDefaultLocale(ArchitectLocale.resolve(prefs.get(ArchitectSwingUserSettings.DEFAULT_LOCALE, null)));
+        swingSettings.setString(ArchitectSwingUserSettings.DEFAULT_LOCALE, getDefaultLocale().getLanguage());
         etlUserSettings.setString(ETLUserSettings.PROP_PL_ENGINE_PATH,
             prefs.get(ETLUserSettings.PROP_PL_ENGINE_PATH, ""));
         etlUserSettings.setString(ETLUserSettings.PROP_ETL_LOG_PATH,
@@ -141,7 +136,7 @@ public class CoreUserSettings {
 
         prefs.put(PrintUserSettings.DEFAULT_PRINTER_NAME, printUserSettings.getDefaultPrinterName());
         
-        prefs.put(ArchitectSwingUserSettings.DEFAULT_LOCALE, swingSettings.getString(ArchitectSwingUserSettings.DEFAULT_LOCALE, getDefaultLocale().toString()));
+        prefs.put(ArchitectSwingUserSettings.DEFAULT_LOCALE, swingSettings.getString(ArchitectSwingUserSettings.DEFAULT_LOCALE, getDefaultLocale().getLanguage()));
 
         try {
             prefs.flush();

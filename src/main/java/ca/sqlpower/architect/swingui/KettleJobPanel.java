@@ -476,11 +476,11 @@ public class KettleJobPanel implements DataEntryPanel {
             if( splitSpinner.getValue() instanceof Integer) {
                 int splitno = (Integer)splitSpinner.getValue();
                 if (tableList.size() <= splitno) {
-                    JOptionPane.showMessageDialog(panel, "The split number must be greater then two or less then the number of tables in a PlayPen", "Invalid Split Number", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(panel, Messages.getString("UI.splitRange"), Messages.getString("UI.splitTitle"), JOptionPane.WARNING_MESSAGE);
                     return false;
                 }
             } else {
-                JOptionPane.showMessageDialog(panel, "Enter a valid number to split the job", "Invalid Split Number", JOptionPane.WARNING_MESSAGE);  
+                JOptionPane.showMessageDialog(panel, Messages.getString("UI.splitInvalid"), Messages.getString("UI.splitTitle"), JOptionPane.WARNING_MESSAGE);  
                 return false;
             }
         }

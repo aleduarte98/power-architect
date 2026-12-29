@@ -61,21 +61,21 @@ public class CubePane extends OLAPPane<Cube, OLAPObject> {
         this.model = model;
         
         PaneSection<CubeDimension> dimensionSection =
-            new OLAPPaneSection<CubeDimension>(CubeDimension.class, model.getDimensions(), "Dimensions:") {
+            new OLAPPaneSection<CubeDimension>(CubeDimension.class, model.getDimensions(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimensions")) {
 
             public void addItem(int idx, CubeDimension item) {
                 CubePane.this.model.addDimension(idx, item);
             }
         };
         
-        PaneSection<Measure> measureSection = new OLAPPaneSection<Measure>(Measure.class, model.getMeasures(), "Measures:") {
+        PaneSection<Measure> measureSection = new OLAPPaneSection<Measure>(Measure.class, model.getMeasures(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.measures")) {
 
             public void addItem(int idx, Measure item) {
                 CubePane.this.model.addMeasure(idx, item);
             }
         };
         
-        PaneSection<CalculatedMember> calculatedMemberSection = new OLAPPaneSection<CalculatedMember>(CalculatedMember.class, model.getCalculatedMembers(), "Calculated Members:") {
+        PaneSection<CalculatedMember> calculatedMemberSection = new OLAPPaneSection<CalculatedMember>(CalculatedMember.class, model.getCalculatedMembers(), ca.sqlpower.architect.swingui.Messages.getString("UI.olap.calculatedMembers")) {
             public void addItem(int idx, CalculatedMember item) {
                 CubePane.this.model.addCalculatedMember(idx, item);
             }

@@ -63,11 +63,11 @@ public class CriticismTableModel extends AbstractTableModel {
     @Override
     public String getColumnName(int column) {
         if (column == 1) {
-            return "Object";
+            return ca.sqlpower.architect.swingui.Messages.getString("UI.criticObject");
         } else if (column == 2) {
             return "Critic Type";
         } else if (column == 3) {    
-            return "Description";
+            return ca.sqlpower.architect.swingui.Messages.getString("UI.criticDescription");
         } else {
             return null;
         }

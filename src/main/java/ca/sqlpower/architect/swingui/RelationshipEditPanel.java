@@ -143,7 +143,7 @@ public class RelationshipEditPanel extends ChangeListeningDataEntryPanel impleme
         
         JButton swapButton = new JButton(swapLabelText);
         swapButton.setIcon(SPSUtils.createIcon("arrow_refresh", "Swap Labels", ArchitectSwingSessionContext.ICON_SIZE));
-        swapButton.setToolTipText("Swap Label Texts");
+        swapButton.setToolTipText(Messages.getString("UI.swapLabels"));
         fb.append(swapButton);
         fb.nextLine();
         
@@ -160,7 +160,7 @@ public class RelationshipEditPanel extends ChangeListeningDataEntryPanel impleme
         fkTypeGroup = new ButtonGroup();
         fb.nextLine();
         fb.append(Messages.getString("RelationshipEditPanel.cardinality"), pkTableName = new JLabel("PK Table: Unknown")); //$NON-NLS-1$ //$NON-NLS-2$
-        fb.append("", fkTableName = new JLabel("FK Table: Unknown")); //$NON-NLS-1$ //$NON-NLS-2$
+        fb.append("", fkTableName = new JLabel(Messages.getString("UI.fkUnknown"))); //$NON-NLS-1$ //$NON-NLS-2$
         fb.nextLine();
 
         fb.append("", pkTypeZeroToMany = new JRadioButton(Messages.getString("RelationshipEditPanel.zeroOrMore"))); //$NON-NLS-1$ //$NON-NLS-2$
@@ -370,7 +370,7 @@ public class RelationshipEditPanel extends ChangeListeningDataEntryPanel impleme
         this.editDialog = editDialog;
     }
     
-    Action customColour = new AbstractAction("Custom...") {
+    Action customColour = new AbstractAction(Messages.getString("UI.customColour")) {
         public void actionPerformed(ActionEvent arg0) {
             Color colour = ArchitectSwingSessionImpl.getCustomColour(relationshipLine.getForegroundColor(), panel);
             if (colour != null) {

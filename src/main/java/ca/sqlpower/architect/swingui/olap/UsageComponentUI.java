@@ -30,6 +30,7 @@ import java.beans.PropertyChangeEvent;
 
 import org.apache.log4j.Logger;
 
+import ca.sqlpower.architect.swingui.ArchitectTheme;
 import ca.sqlpower.architect.swingui.PlayPenComponent;
 import ca.sqlpower.architect.swingui.PlayPenComponentUI;
 import ca.sqlpower.object.AbstractSPListener;
@@ -111,7 +112,8 @@ public class UsageComponentUI implements PlayPenComponentUI {
         if (c.isSelected()) {
             g2.setColor(Color.RED);
         } else {
-            g2.setColor(c.getForegroundColor());
+            ArchitectTheme.Palette palette = ArchitectTheme.getPalette(c.getPlayPen());
+            g2.setColor(ArchitectTheme.readable(c.getForegroundColor(), palette.canvas, palette.line));
         }
         
         /// ----------------- above this line, everything is in playpen coordinates

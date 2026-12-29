@@ -36,7 +36,7 @@ import ca.sqlpower.swingui.DataEntryPanel;
 public class CreateHierarchyAction extends CreateOLAPChildAction<DimensionPane, Hierarchy> {
 
     public CreateHierarchyAction(ArchitectSwingSession session, PlayPen olapPlayPen) {
-        super(session, olapPlayPen, "Hierarchy", DimensionPane.class, "Dimension", 'h', OSUtils.HIERARCHY_ADD_ICON);
+        super(session, olapPlayPen, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.hierarchy"), DimensionPane.class, ca.sqlpower.architect.swingui.Messages.getString("UI.olap.dimension"), 'h', OSUtils.HIERARCHY_ADD_ICON);
     }
 
     @Override

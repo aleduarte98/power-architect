@@ -62,7 +62,7 @@ public class EditLabelAction extends AbstractArchitectAction {
     }
 
     public EditLabelAction(ArchitectFrame frame) {
-        super(frame, "Label Properties...", "Label Properties");
+        super(frame, ca.sqlpower.architect.swingui.Messages.getString("UI.labelPropertiesMenu"), ca.sqlpower.architect.swingui.Messages.getString("UI.labelProperties"));
     }
     
     @Override

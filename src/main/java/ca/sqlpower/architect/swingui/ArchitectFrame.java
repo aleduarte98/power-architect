@@ -25,6 +25,7 @@ import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
+import java.awt.Window;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DropTarget;
@@ -51,12 +52,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.prefs.Preferences;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.ImageIcon;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JDialog;
@@ -66,12 +67,12 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.MenuEvent;
@@ -80,6 +81,7 @@ import javax.swing.tree.TreePath;
 
 import org.apache.log4j.Logger;
 
+import ca.sqlpower.architect.ArchitectLocale;
 import ca.sqlpower.architect.ArchitectSession;
 import ca.sqlpower.architect.CoreUserSettings;
 import ca.sqlpower.architect.UpdateCheckSettings;
@@ -283,7 +285,7 @@ public class ArchitectFrame extends JFrame {
         }
     };
     
-    private final Action enterpriseLinkAction = new AbstractAction("Get Enterprise...") {
+    private final Action enterpriseLinkAction = new AbstractAction(Messages.getString("UI.getEnterprise")) {
         public void actionPerformed(ActionEvent e) {
             try {
             BrowserUtil.launch("http://www.sqlpower.ca/page/architect-e");
@@ -293,25 +295,25 @@ public class ArchitectFrame extends JFrame {
         }
     };
     
-    private final Action openServerManagerAction = new AbstractAction("Configure Server Connections...") {
+    private final Action openServerManagerAction = new AbstractAction(Messages.getString("UI.configureServers")) {
         public void actionPerformed(ActionEvent e) {
             
-            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, "Server Connections");
+            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, Messages.getString("UI.serverConnections"));
             
-            Action closeAction = new AbstractAction("Close") {
+            Action closeAction = new AbstractAction(Messages.getString("UI.close")) {
                 public void actionPerformed(ActionEvent e) {
                     d.dispose();
                 }
             };
             
             final SPServerInfoManagerPanel sim = new SPServerInfoManagerPanel(context.getServerManager(), ArchitectFrame.this, closeAction);
-            sim.setLoginAction(new AbstractAction("Login") {
+            sim.setLoginAction(new AbstractAction(Messages.getString("UI.login")) {
                 public void actionPerformed(ActionEvent e) {
                     SPServerInfo si = sim.getSelectedServer();
                     if (si != null) {
                         
-                        final JDialog dialog = SPSUtils.makeOwnedDialog(ArchitectFrame.this, "Projects");
-                        Action closeAction = new AbstractAction("Close") {
+                        final JDialog dialog = SPSUtils.makeOwnedDialog(ArchitectFrame.this, Messages.getString("UI.projects"));
+                        Action closeAction = new AbstractAction(Messages.getString("UI.close")) {
                             public void actionPerformed(ActionEvent e) {
                                 dialog.dispose();
                             }
@@ -328,14 +330,14 @@ public class ArchitectFrame extends JFrame {
                             dialog.setVisible(true);
                         }
                     } else {
-                        JOptionPane.showMessageDialog(ArchitectFrame.this, "Please select a server", "", JOptionPane.INFORMATION_MESSAGE);
+                        JOptionPane.showMessageDialog(ArchitectFrame.this, Messages.getString("UI.selectServer"), "", JOptionPane.INFORMATION_MESSAGE);
                     }
                 }
             });
             
-            sim.setTestAction(new ConnectionTestAction("Test Server") {
+            sim.setTestAction(new ConnectionTestAction(Messages.getString("UI.testServer")) {
                 public void actionPerformed(ActionEvent e) {
-                    String msg = "Unable to connect to server";
+                    String msg = Messages.getString("UI.serverFailed");
                     try {
                         // Clears the cookie store before testing the connection
                         // in case an existing valid connection has already been
@@ -347,7 +349,7 @@ public class ArchitectFrame extends JFrame {
                                 findPanel((JButton) e.getSource()).getServerInfo(),
                                 new SwingUIUserPrompterFactory(ArchitectFrame.this));
                         if (l != null) {
-                            msg = "Successfully connected to server";
+                            msg = Messages.getString("UI.serverOk");
                         }
                     } catch (Exception ex) {
                     }
@@ -366,11 +368,11 @@ public class ArchitectFrame extends JFrame {
         }
     };
     
-    private Action openProjectManagerAction = new AbstractAction("Projects...") {
+    private Action openProjectManagerAction = new AbstractAction(Messages.getString("UI.projectsMenu")) {
         public void actionPerformed(ActionEvent e) {
             
-            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, "Projects");
-            Action closeAction = new AbstractAction("Close") {
+            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, Messages.getString("UI.projects"));
+            Action closeAction = new AbstractAction(Messages.getString("UI.close")) {
                 public void actionPerformed(ActionEvent e) {
                     d.dispose();
                 }
@@ -390,8 +392,8 @@ public class ArchitectFrame extends JFrame {
     private Action openSecurityManagerPanelAction = new AbstractAction() {
         public void actionPerformed(ActionEvent e) {
             
-            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, "Security Manager");
-            Action closeAction = new AbstractAction("Close") {
+            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, Messages.getString("UI.securityManager"));
+            Action closeAction = new AbstractAction(Messages.getString("UI.close")) {
                 public void actionPerformed(ActionEvent e) {
                     d.dispose();
                 }
@@ -409,11 +411,11 @@ public class ArchitectFrame extends JFrame {
         }
     };
     
-    private Action openProjectSecurityPanelAction = new AbstractAction("Project Security Settings...") {
+    private Action openProjectSecurityPanelAction = new AbstractAction(Messages.getString("UI.projectSecurityMenu")) {
         public void actionPerformed(ActionEvent e) {
             
-            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, "Project Security Settings");
-            Action closeAction = new AbstractAction("Close") {
+            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, Messages.getString("UI.projectSecurity"));
+            Action closeAction = new AbstractAction(Messages.getString("UI.close")) {
                 public void actionPerformed(ActionEvent e) {
                     d.dispose();
                 }
@@ -437,11 +439,11 @@ public class ArchitectFrame extends JFrame {
         }
     };
     
-    private Action openRevisionListAction = new AbstractAction("Revisions...") {                       
+    private Action openRevisionListAction = new AbstractAction(Messages.getString("UI.revisions")) {                       
         public void actionPerformed(ActionEvent e) {
             
-            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, "Revision List");
-            Action closeAction = new AbstractAction("Close") {
+            final JDialog d = SPSUtils.makeOwnedDialog(ArchitectFrame.this, Messages.getString("UI.revisionList"));
+            Action closeAction = new AbstractAction(Messages.getString("UI.close")) {
                 public void actionPerformed(ActionEvent e) {
                     d.dispose();
                 }
@@ -522,7 +524,7 @@ public class ArchitectFrame extends JFrame {
         
         final Preferences prefs = context.getPrefs();
         //set the default locale
-        Locale.setDefault(new Locale(prefs.get(ArchitectSwingUserSettings.DEFAULT_LOCALE,Locale.getDefault().getDisplayLanguage())));
+        ArchitectLocale.install(prefs);
         splitPane.setDividerLocation(prefs.getInt(ArchitectSwingUserSettings.DIVIDER_LOCATION,200));
         splitPane.setOneTouchExpandable(true);
 
@@ -650,8 +652,8 @@ public class ArchitectFrame extends JFrame {
         newProjectAction.putValue(AbstractAction.ACCELERATOR_KEY,
                 KeyStroke.getKeyStroke(KeyEvent.VK_N, accelMask));
         
-        newWindowAction = new AbstractAction("New Window",
-                SPSUtils.createIcon("new_window", "New Window",
+        newWindowAction = new AbstractAction(Messages.getString("UI.newWindow"),
+                SPSUtils.createIcon("new_window", Messages.getString("UI.newWindow"),
                         sprefs.getInt(ArchitectSwingUserSettings.ICON_SIZE, ArchitectSwingSessionContext.ICON_SIZE))) {
             public void actionPerformed(ActionEvent e) {
                 try {
@@ -674,7 +676,7 @@ public class ArchitectFrame extends JFrame {
                 }
             }
         };
-        newWindowAction.putValue(AbstractAction.SHORT_DESCRIPTION, "New Window");
+        newWindowAction.putValue(AbstractAction.SHORT_DESCRIPTION, Messages.getString("UI.newWindow"));
         newWindowAction.putValue(AbstractAction.ACCELERATOR_KEY,
                 KeyStroke.getKeyStroke(KeyEvent.VK_N, accelMask+ActionEvent.SHIFT_MASK));
         
@@ -707,9 +709,9 @@ public class ArchitectFrame extends JFrame {
         };
         saveProjectAsAction.putValue(AbstractAction.SHORT_DESCRIPTION, Messages.getString("ArchitectFrame.saveProjectAsActionDescription")); //$NON-NLS-1$
         
-        saveAllProjectsAction = new AbstractAction("Save All Projects",
+        saveAllProjectsAction = new AbstractAction(Messages.getString("UI.saveAllProjects"),
                 SPSUtils.createIcon("save_all", //$NON-NLS-1$
-                        "Save All Projects",
+                        Messages.getString("UI.saveAllProjects"),
                         sprefs.getInt(ArchitectSwingUserSettings.ICON_SIZE, ArchitectSwingSessionContext.ICON_SIZE))) {
             public void actionPerformed(ActionEvent e) {
                 for (ArchitectSwingSession session : sessions) {
@@ -891,6 +893,39 @@ public class ArchitectFrame extends JFrame {
         setVisible(showGUI);
     }
     
+    /**
+     * Creates the menu that switches between the light and dark themes.
+     */
+    private JMenu createThemeMenu() {
+        JMenu themeMenu = new JMenu(Messages.getString("ArchitectFrame.themeMenu")); //$NON-NLS-1$
+        final JRadioButtonMenuItem light = new JRadioButtonMenuItem(Messages.getString("ArchitectFrame.themeLight")); //$NON-NLS-1$
+        final JRadioButtonMenuItem dark = new JRadioButtonMenuItem(Messages.getString("ArchitectFrame.themeDark")); //$NON-NLS-1$
+        ButtonGroup group = new ButtonGroup();
+        group.add(light);
+        group.add(dark);
+        ActionListener listener = new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                ArchitectTheme.setDark(dark.isSelected());
+            }
+        };
+        light.addActionListener(listener);
+        dark.addActionListener(listener);
+        themeMenu.add(light);
+        themeMenu.add(dark);
+        themeMenu.addMenuListener(new MenuListener() {
+            public void menuSelected(MenuEvent e) {
+                (ArchitectTheme.isDark() ? dark : light).setSelected(true);
+            }
+            public void menuDeselected(MenuEvent e) {
+                // do nothing here
+            }
+            public void menuCanceled(MenuEvent e) {
+                // do nothing here
+            }
+        });
+        return themeMenu;
+    }
+
     public JMenuBar createNewMenuBar() { 
         checkForUpdateAction = new CheckForUpdateAction(this);
         Action exportCSVAction = new ExportCSVAction(this);
@@ -1032,7 +1067,7 @@ public class ArchitectFrame extends JFrame {
         // Enterprise stuff ...
         enterpriseMenu = new JMenu("Enterprise");
         enterpriseLinkButton = new JMenuItem(enterpriseLinkAction);
-        enterpriseLinkButton.setText("Get Enterprise...");
+        enterpriseLinkButton.setText(Messages.getString("UI.getEnterprise"));
         enterpriseMenu.add(enterpriseLinkButton);
         enterpriseMenu.add(openServerManagerAction);
         openServerManagerAction.setEnabled(false);
@@ -1041,11 +1076,11 @@ public class ArchitectFrame extends JFrame {
         openRevisionListAction.setEnabled(currentSession.isEnterpriseSession());
         enterpriseMenu.add(openRevisionListAction);
         
-        securityMenu = new JMenu("Security");
+        securityMenu = new JMenu(Messages.getString("UI.security"));
         securityMenu.setEnabled(currentSession.isEnterpriseSession());
         
         JMenuItem securityManagerMenuItem = new JMenuItem(openSecurityManagerPanelAction);
-        securityManagerMenuItem.setText("Users & Groups...");
+        securityManagerMenuItem.setText(Messages.getString("UI.usersGroups"));
         securityManagerMenuItem.setIcon(GROUP_ICON);
         securityMenu.add(securityManagerMenuItem);
         
@@ -1101,6 +1136,30 @@ public class ArchitectFrame extends JFrame {
             }
         });
         windowMenu.add(new JMenuItem(getShowCriticsManagerAction()));
+        windowMenu.addSeparator();
+        windowMenu.add(createThemeMenu());
+        final JCheckBoxMenuItem gridMenuItem = new JCheckBoxMenuItem(Messages.getString("ArchitectFrame.showGrid"), ArchitectTheme.isGridVisible()); //$NON-NLS-1$
+        gridMenuItem.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                ArchitectTheme.setGridVisible(gridMenuItem.isSelected());
+                for (Window w : Window.getWindows()) {
+                    w.repaint();
+                }
+            }
+        });
+        windowMenu.add(gridMenuItem);
+        // another window may have changed them
+        windowMenu.addMenuListener(new MenuListener() {
+            public void menuSelected(MenuEvent e) {
+                gridMenuItem.setSelected(ArchitectTheme.isGridVisible());
+            }
+            public void menuDeselected(MenuEvent e) {
+                // do nothing here
+            }
+            public void menuCanceled(MenuEvent e) {
+                // do nothing here
+            }
+        });
         
         menuBar.add(windowMenu);
 
@@ -1370,11 +1429,7 @@ public class ArchitectFrame extends JFrame {
      */
     @SuppressWarnings("deprecation") //$NON-NLS-1$
     public static void main(final String args[]) throws SQLObjectException {
-        try {
-            UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
-        } catch (Exception e) {
-            logger.error("Unable to set native look and feel. Continuing with default.", e);
-        }
+        ArchitectTheme.install();
         
         SwingUtilities.invokeLater(new Runnable() {
             public void run() {

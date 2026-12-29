@@ -28,18 +28,21 @@ import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.font.FontRenderContext;
+import java.awt.geom.Area;
+import java.awt.geom.RoundRectangle2D;
 import java.beans.PropertyChangeEvent;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 import org.apache.log4j.Logger;
 
 import ca.sqlpower.architect.ddl.GenericDDLGenerator;
+import ca.sqlpower.architect.swingui.ArchitectTheme.Palette;
 import ca.sqlpower.sqlobject.SQLColumn;
 import ca.sqlpower.sqlobject.SQLObjectException;
 import ca.sqlpower.sqlobject.SQLTable;
@@ -79,18 +82,24 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 	/**
 	 * The width and height of the arc for a rounded rectangle table. 
 	 */
-	private static final int ARC_LENGTH = 7;
+	private static final int ROUNDED_ARC_LENGTH = 16;
+	
+	/**
+	 * The width and height of the arc for the corners of all other tables.
+	 */
+	private static final int ARC_LENGTH = 4;
+	
+	/**
+	 * Space between the left and right borders and the text.
+	 */
+	private static final int TEXT_PADDING = 5;
 	
 	/**
 	 * Dashed and normal strokes for different line styles on tables.
 	 */
 	private static final BasicStroke DASHED_STROKE = new BasicStroke(1.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 1.0f, new float[] {15.0f, 4.0f}, 0.0f);
 	private static final BasicStroke NORMAL_STROKE = new BasicStroke(1.0f);
-	
-	/**
-	 * Colour of the text background for selected columns.
-	 */
-	protected final Color selectedColor = new Color(204, 204, 255);
+	private static final BasicStroke SELECTED_STROKE = new BasicStroke(2.0f);
 
 	public static PlayPenComponentUI createUI(PlayPenComponent c) {
         return new BasicTablePaneUI();
@@ -138,13 +147,6 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 
 			//  We don't want to paint inside the insets or borders.
 			Insets insets = tp.getInsets();
-			
-			//builds a little buffer to reduce the clipping problem
-			//this only seams to work at a non-zoomed level. This could 
-			//use a little work (better fix)
-			g.setColor(Color.WHITE);
-			g.fillRect(0, 0, tp.getWidth(), tp.getHeight());
-			
 			g.translate(insets.left, insets.top);
 
 	        int width = tp.getWidth() - insets.left - insets.right;
@@ -157,41 +159,30 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 				//logger.error("paint(): Null font in TablePane "+c);
 				return;
 			}
+			Palette palette = ArchitectTheme.getPalette(tp.getPlayPen());
+			Font boldFont = font.deriveFont(Font.BOLD);
 			FontMetrics metrics = tp.getFontMetrics(font);
 			int fontHeight = metrics.getHeight();
 			int ascent = metrics.getAscent();
 			int maxDescent = metrics.getMaxDescent();
 			int y = 0;
 			
-			g2.setColor(tp.getPlayPen().getBackground());
-			g2.fillRect(0, 0, width, height);
-			// no need to reset to foreground: next operation always changes the colour
+			int arc = tp.isRounded() ? ROUNDED_ARC_LENGTH : ARC_LENGTH;
+			Shape outline = new RoundRectangle2D.Double(0, 0, width - 1, height - 1, arc, arc);
+			g2.setColor(palette.surface);
+			g2.fill(outline);
 
-			// highlight title if table is selected
-			if (tp.selected == true) {
-				g2.setColor(tp.getBackgroundColor().darker());
-			} else {
-				g2.setColor(tp.getBackgroundColor());
-			}
-			
-			if (tp.isRounded()) {
-			    g2.fillRoundRect(0, 0, tp.getWidth(), fontHeight, ARC_LENGTH, ARC_LENGTH);
-			} else {
-			    g2.fillRect(0, 0, tp.getWidth(), fontHeight);
-			}
-			
-			// also darken title text if table is selected
-			if (tp.selected){
-			    g2.setColor(tp.getForegroundColor().darker());
-			} else {
-			    g2.setColor(tp.getForegroundColor());
-			}
-			
+			Area header = new Area(outline);
+			header.intersect(new Area(new Rectangle(0, 0, width, fontHeight + GAP)));
+			g2.setColor(ArchitectTheme.headerColour(tp, palette));
+			g2.fill(header);
 
 			// print table name
-			g2.drawString(getTitleString(tablePane), 0, y += ascent);
+			g2.setColor(ArchitectTheme.headerTextColour(tp, palette));
+			g2.setFont(boldFont);
+			g2.drawString(String.valueOf(getTitleString(tablePane)), TEXT_PADDING, y += ascent);
+			g2.setFont(font);
 			
-			g2.setColor(Color.BLACK);
 			if (fontHeight < 0) {
 				throw new IllegalStateException("FontHeight is negative"); //$NON-NLS-1$
 			}
@@ -201,9 +192,8 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 			// print columns
 			Iterator<SQLColumn> colNameIt = tablePane.getItems().iterator();
 			int i = 0;
-			int hwidth = width-tp.getMargin().right-tp.getMargin().left-BOX_LINE_THICKNESS*2;
 			boolean stillNeedPKLine = true;
-			Color currentColor = null;
+			Color textColour = ArchitectTheme.readable(tp.getForegroundColor(), palette.surface, palette.text);
 			while (colNameIt.hasNext()) {
 			    SQLColumn col = colNameIt.next();
 			    
@@ -215,44 +205,52 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 			    // draws the line in the table that separates primary keys from others
 			    if (!col.isPrimaryKey() && stillNeedPKLine) {
 			        stillNeedPKLine = false;
-			        currentColor = null;
 			        y += PK_GAP;
-			        g2.setColor(Color.BLACK);
+			        g2.setColor(palette.border);
 			        g2.drawLine(0, y+maxDescent-(PK_GAP/2), width-1, y+maxDescent-(PK_GAP/2));
 			    }
 			    if (tp.isItemSelected(i)) {
 			        if (logger.isDebugEnabled()) logger.debug("Column "+i+" is selected"); //$NON-NLS-1$ //$NON-NLS-2$
-			        g2.setColor(selectedColor);
-			        g2.fillRect(BOX_LINE_THICKNESS+tp.getMargin().left, y-ascent+fontHeight,
-			                hwidth, fontHeight);
+			        g2.setColor(palette.selectedRow);
+			        g2.fillRect(BOX_LINE_THICKNESS, y-ascent+fontHeight,
+			                width-BOX_LINE_THICKNESS*2-1, fontHeight);
 			    }
-			    // draws the column
-			    currentColor = tp.getColumnHighlight(i);
-			    g2.setColor(currentColor == null ? Color.BLACK : currentColor);
-			    g2.drawString(columnText(col),
-			            BOX_LINE_THICKNESS+tp.getMargin().left,
-			            y += fontHeight);
+			    // draws the column: the name stands out from the type, unless
+			    // the whole column is highlighted (because of a relationship)
+			    Color highlight = tp.getColumnHighlight(i);
+			    boolean highlighted = highlight != null && !highlight.equals(tp.getForegroundColor());
+			    int x = BOX_LINE_THICKNESS + tp.getMargin().left + TEXT_PADDING;
+			    y += fontHeight;
+			    String name = columnName(col);
+			    Font nameFont = col.isPrimaryKey() ? boldFont : font;
+			    g2.setFont(nameFont);
+			    g2.setColor(highlighted ? highlight : textColour);
+			    g2.drawString(name, x, y);
+			    g2.setFont(font);
+			    g2.setColor(highlighted ? highlight : palette.mutedText);
+			    g2.drawString(columnDetails(col), x + textWidth(tp, nameFont, name), y);
 			    i++;
 			}
 			
-			// draw box around columns
-     		g2.setColor(Color.BLACK);
-			if (tp.isRounded()) {
-	                g2.drawRoundRect(0, fontHeight+GAP, width-BOX_LINE_THICKNESS, 
-	                        height-(fontHeight+GAP+BOX_LINE_THICKNESS), ARC_LENGTH, ARC_LENGTH);
-	            } else {
-	                g2.drawRect(0, fontHeight+GAP, width-BOX_LINE_THICKNESS, 
-	                        height-(fontHeight+GAP+BOX_LINE_THICKNESS));
-	            }
-			if (currentColor != null) {
-				g2.setColor(Color.BLACK);
-			}
-
 			if (stillNeedPKLine) {
 			    stillNeedPKLine = false;
 			    y += PK_GAP;
+			    g2.setColor(palette.border);
 			    g2.drawLine(0, y+maxDescent-(PK_GAP/2), width-1, y+maxDescent-(PK_GAP/2));
 			}
+			
+			// draw box around the table
+			if (tp.isSelected()) {
+			    Stroke boxStroke = g2.getStroke();
+			    g2.setStroke(SELECTED_STROKE);
+			    g2.setColor(palette.selection);
+			    g2.draw(outline);
+			    g2.setStroke(boxStroke);
+			} else {
+			    g2.setColor(palette.border);
+			    g2.draw(outline);
+			}
+			g2.setColor(palette.selection);
 			
 			// paint insertion point
 			int ip = tablePane.getInsertionPoint();
@@ -287,19 +285,34 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 	}
 
     /**
-     * Generates the string to be displayed for the given column. Includes the column's name,
+     * The name to show for the given column, logical or physical.
+     */
+	private String columnName(SQLColumn col) {
+	    return String.valueOf(tablePane.isUsingLogicalNames() ? col.getName() : col.getPhysicalName());
+	}
+
+	/**
+	 * The width of the text as it is painted on the given table.
+	 */
+	private static int textWidth(TablePane tp, Font font, String text) {
+	    if (text == null) return 0;
+	    FontRenderContext frc = tp.getFontRenderContext();
+	    if (frc == null) {
+	        return tp.getFontMetrics(font).stringWidth(text);
+	    }
+	    return (int) Math.ceil(font.getStringBounds(text, frc).getWidth());
+	}
+
+    /**
+     * Generates the string to be displayed after the name of the given column. Includes the
      * data type, and any "tags" (such as PK and FK) are enabled in the user prefs.
      * 
      * @param col The column to create the text for
      * @return The text that should be displayed for the given column
      */
-	private String columnText(SQLColumn col) {
+	private String columnDetails(SQLColumn col) {
         StringBuilder displayName = new StringBuilder(50);
-        if (tablePane.isUsingLogicalNames()) {
-            displayName.append(col.getName()).append(": ");
-        } else {
-            displayName.append(col.getPhysicalName()).append(": ");
-        }
+        displayName.append(": ");
         displayName.append(col.getTypeName());
         if (col.getNullable() == DatabaseMetaData.columnNoNulls) {
             displayName.append("   NOT NULL");
@@ -328,31 +341,23 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 				logger.error("getPreferredSize(): TablePane is missing font."); //$NON-NLS-1$
 				return null;
 			}
-			FontRenderContext frc = c.getFontRenderContext();
+			Font boldFont = font.deriveFont(Font.BOLD);
 			FontMetrics metrics = c.getFontMetrics(font);
 			int fontHeight = metrics.getHeight();
 			height = insets.top + fontHeight + GAP + c.getMargin().top + PK_GAP + cols*fontHeight + BOX_LINE_THICKNESS*2 + c.getMargin().bottom + insets.bottom;
 			width = c.getMinimumSize().width;
 			logger.debug("starting width is: " + width); //$NON-NLS-1$
-			List<String> itemsToCheck = new ArrayList<String>();
+			width = Math.max(width, textWidth(c, boldFont, getTitleString(c)));
 			for (SQLColumn col : table.getColumns()) {
 				if (col == null) {
 					logger.error("Found null column in table '"+table.getName()+"'"); //$NON-NLS-1$ //$NON-NLS-2$
 					throw new NullPointerException("Found null column in table '"+table.getName()+"'"); //$NON-NLS-1$ //$NON-NLS-2$
 				}
-				itemsToCheck.add(columnText(col));
-			}
-			itemsToCheck.add(getTitleString(c));   // this works as long as the title uses the same font as the columns
-			for(String item : itemsToCheck) {
-				if (item == null) item = "(null!?)"; //$NON-NLS-1$
-				if (frc == null) {
-				    width = Math.max(width, metrics.stringWidth(item));
-				} else {
-				    width = Math.max(width, (int) font.getStringBounds(item, frc).getWidth());
-				}
+				width = Math.max(width, textWidth(c, col.isPrimaryKey() ? boldFont : font, columnName(col))
+				        + textWidth(c, font, columnDetails(col)));
 				logger.debug("new width is: " + width); //$NON-NLS-1$
 			}
-			width += insets.left + c.getMargin().left + BOX_LINE_THICKNESS*2 + c.getMargin().right + insets.right;
+			width += insets.left + c.getMargin().left + BOX_LINE_THICKNESS*2 + c.getMargin().right + insets.right + TEXT_PADDING*2;
 		} catch (SQLObjectException e) {
 			logger.warn("BasicTablePaneUI.getPreferredSize failed due to", e); //$NON-NLS-1$
 			width = 100;
