@@ -31,7 +31,7 @@ public class OraclePhysicalNameCritic extends PhysicalNameCritic {
     public OraclePhysicalNameCritic() {
         super(StarterPlatformTypes.ORACLE.getName(), 
                 Pattern.compile("^[a-z_][a-z0-9_]*$", Pattern.CASE_INSENSITIVE), 
-                30);
+                128); // 128 since Oracle 12.2; older generators shorten names to 30
     }
     
 }

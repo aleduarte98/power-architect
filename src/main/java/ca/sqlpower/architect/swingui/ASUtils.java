@@ -513,7 +513,7 @@ public class ASUtils {
     public static void showExceptionDialog(ArchitectSwingSession session, String message, Throwable t) {
         try {
             UserSettings settings = context.getUserSettings().getQfaUserSettings();
-            if (!settings.getBoolean(QFAUserSettings.EXCEPTION_REPORTING,true)) return;
+            if (!settings.getBoolean(QFAUserSettings.EXCEPTION_REPORTING,false)) return;
             ExceptionReport report = new ExceptionReport(t, ExceptionHandler.DEFAULT_REPORT_URL, ArchitectVersion.APP_FULL_VERSION.toString(), "Architect");
             
             if (session != null &&

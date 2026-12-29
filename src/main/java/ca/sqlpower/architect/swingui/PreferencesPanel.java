@@ -165,7 +165,7 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
 		plIniName.setText(context.getPlDotIniPath());
 		etlLogFileName.setText(us.getETLUserSettings().getString(ETLUserSettings.PROP_ETL_LOG_PATH,"")); //$NON-NLS-1$
 		ddlLogFileName.setText(us.getDDLUserSettings().getString(DDLUserSettings.PROP_DDL_LOG_PATH,"")); //$NON-NLS-1$
-		if (us.getSwingSettings().getBoolean(ArchitectSwingUserSettings.PLAYPEN_RENDER_ANTIALIASED, false)) {
+		if (us.getSwingSettings().getBoolean(ArchitectSwingUserSettings.PLAYPEN_RENDER_ANTIALIASED, true)) {
 		    playPenAntialiasOn.setSelected(true);
 		} else {
 		    playPenAntialiasOff.setSelected(true);
@@ -175,12 +175,12 @@ public class PreferencesPanel extends JPanel implements DataEntryPanel {
         } else {
             showWelcomeOff.setSelected(true);
         }
-        if (us.getQfaUserSettings().getBoolean(QFAUserSettings.EXCEPTION_REPORTING, true)) {
+        if (us.getQfaUserSettings().getBoolean(QFAUserSettings.EXCEPTION_REPORTING, false)) {
             exceptionReportOn.setSelected(true);
         } else {
             exceptionReportOff.setSelected(true);
         }
-        if (us.getUpdateCheckSettings().getBoolean(UpdateCheckSettings.AUTO_UPDATE_CHECK, true)) {
+        if (us.getUpdateCheckSettings().getBoolean(UpdateCheckSettings.AUTO_UPDATE_CHECK, false)) {
             updateCheckOn.setSelected(true);
         } else {
             updateCheckOff.setSelected(true);

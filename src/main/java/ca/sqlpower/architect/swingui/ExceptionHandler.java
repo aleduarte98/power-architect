@@ -83,7 +83,7 @@ public class ExceptionHandler implements UncaughtExceptionHandler {
     private void handleAndReport(Throwable e) {
         ASUtils.showExceptionDialogNoReport("An unexpected exception has occured: ", e);
         UserSettings settings = context.getUserSettings().getQfaUserSettings();
-        if (!settings.getBoolean(QFAUserSettings.EXCEPTION_REPORTING,true)) return;
+        if (!settings.getBoolean(QFAUserSettings.EXCEPTION_REPORTING,false)) return;
         ExceptionReport report = new ExceptionReport(e, DEFAULT_REPORT_URL, ArchitectVersion.APP_FULL_VERSION.toString(), "Architect");
         
         StringBuffer remarks = new StringBuffer();

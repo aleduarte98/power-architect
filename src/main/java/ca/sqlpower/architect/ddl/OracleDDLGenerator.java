@@ -248,12 +248,12 @@ public class OracleDDLGenerator extends GenericDDLGenerator {
 		// first time through
 		if (physicalName == null) {
 			// length is ok
-            if (ident.length() < 31) {
+            if (ident.length() <= getMaxIdentifierLength()) {
 				return ident;
 			} else {
 				// length is too big
 				if (logger.isDebugEnabled()) logger.debug("truncating identifier: " + ident);
-				String base = ident.substring(0,27);
+				String base = ident.substring(0, getMaxIdentifierLength() - 3);
 				int tiebreaker = ((ident.hashCode() % 1000) + 1000) % 1000;
 				if (logger.isDebugEnabled()) logger.debug("new identifier: " + base + tiebreaker);
 				return (base + tiebreaker);
@@ -266,13 +266,28 @@ public class OracleDDLGenerator extends GenericDDLGenerator {
             // current value of physicalName
 			if (logger.isDebugEnabled()) logger.debug("physical idenfier is not unique, regenerating: " + physicalName);
 			String base = ident;
-			if (ident.length() > 27) {
-				base = ident.substring(0, 27);
+			if (ident.length() > getMaxIdentifierLength() - 3) {
+				base = ident.substring(0, getMaxIdentifierLength() - 3);
 			}
 			int tiebreaker = (((ident + physicalName).hashCode() % 1000) + 1000) % 1000;
 			if (logger.isDebugEnabled()) logger.debug("regenerated identifier is: " + (base + tiebreaker));
 			return (base + tiebreaker);
 		}
+    }
+
+    /**
+     * The longest identifier the target Oracle version accepts.
+     */
+    protected int getMaxIdentifierLength() {
+        return 30;
+    }
+
+    /**
+     * Whether auto-increment columns are created as identity columns. If
+     * false, a sequence is created for each auto-increment column instead.
+     */
+    protected boolean usesIdentityColumns() {
+        return false;
     }
 
     /**
@@ -415,7 +430,7 @@ public class OracleDDLGenerator extends GenericDDLGenerator {
         
         // Create all the sequences that will be needed for auto-increment cols in this table
         for (SQLColumn c : t.getColumns()) {
-            if (c.isAutoIncrement()) {
+            if (c.isAutoIncrement() && !usesIdentityColumns()) {
                 SQLSequence seq = new SQLSequence(toIdentifier(c.getAutoIncrementSequenceName()));
                 print("\nCREATE SEQUENCE ");
                 print(seq.getName());

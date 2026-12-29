@@ -1371,7 +1371,7 @@ public class ArchitectFrame extends JFrame {
     @SuppressWarnings("deprecation") //$NON-NLS-1$
     public static void main(final String args[]) throws SQLObjectException {
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            UIManager.setLookAndFeel(new com.formdev.flatlaf.FlatLightLaf());
         } catch (Exception e) {
             logger.error("Unable to set native look and feel. Continuing with default.", e);
         }
@@ -1416,7 +1416,7 @@ public class ArchitectFrame extends JFrame {
                         frame.setCurrentSession(sessions.get(0));
                         
                         if (context.getUserSettings().getUpdateCheckSettings().getBoolean(
-                                UpdateCheckSettings.AUTO_UPDATE_CHECK, true)) {
+                                UpdateCheckSettings.AUTO_UPDATE_CHECK, false)) {
                             new Thread(new Runnable() {
                                 @Override
                                 public void run() {

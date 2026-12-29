@@ -370,7 +370,7 @@ public class ArchitectSwingSessionImpl implements ArchitectSwingSession {
         this.getWorkspace().setPlayPenContentPane(playPen.getContentPane());
         UserSettings sprefs = getUserSettings().getSwingSettings();
         if (sprefs != null && playPen.getZoom() == 1.0) {
-            playPen.setRenderingAntialiased(sprefs.getBoolean(ArchitectSwingUserSettings.PLAYPEN_RENDER_ANTIALIASED, false));
+            playPen.setRenderingAntialiased(sprefs.getBoolean(ArchitectSwingUserSettings.PLAYPEN_RENDER_ANTIALIASED, true));
             Object d = sprefs.getObject("zoom", new Double(1.0));
             if (!(d instanceof Double)) {
                 throw new RuntimeException("Your playpen zoom must be a double");
