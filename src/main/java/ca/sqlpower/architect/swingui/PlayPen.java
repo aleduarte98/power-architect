@@ -272,6 +272,12 @@ public class PlayPen extends JPanel
 	        maxx = Math.max(cbounds.x + cbounds.width , maxx);
 	        maxy = Math.max(cbounds.y + cbounds.height, maxy);
 	    }
+	    Rectangle notes = new Rectangle(minx, miny, maxx - minx, maxy - miny);
+	    tableNotes.addTo(notes);
+	    minx = notes.x;
+	    miny = notes.y;
+	    maxx = notes.x + notes.width;
+	    maxy = notes.y + notes.height;
 
 	    return new Dimension((int) ((double) Math.max(maxx - minx, this.getMinimumSize().width) * zoom),
 	            (int) ((double) Math.max(maxy - miny, this.getMinimumSize().height) * zoom));
@@ -402,6 +408,39 @@ public class PlayPen extends JPanel
 	    return copy;
 	}
 
+	/** The notes that are pinned to the tables. */
+	private final TableNotes tableNotes = new TableNotes(this);
+
+	/** Null if this play pen doesn't zoom with the mouse. */
+	private PlayPenNavigation navigation;
+
+	/**
+	 * Lets the user zoom and move with the mouse wheel, the middle button and
+	 * the touchpad.
+	 */
+	public void installNavigation() {
+	    if (navigation == null) navigation = PlayPenNavigation.install(this);
+	}
+
+	@Override
+	protected void processMouseEvent(MouseEvent e) {
+	    if (navigation != null && navigation.process(e)) return;
+	    if (canUseNotes() && tableNotes.process(e)) return;
+	    super.processMouseEvent(e);
+	}
+
+	@Override
+	protected void processMouseMotionEvent(MouseEvent e) {
+	    if (navigation != null && navigation.process(e)) return;
+	    if (canUseNotes() && tableNotes.process(e)) return;
+	    super.processMouseMotionEvent(e);
+	}
+
+	private boolean canUseNotes() {
+	    return themed && rubberBand == null && mouseMode != MouseModeType.CREATING_TABLE
+	            && mouseMode != MouseModeType.CREATING_RELATIONSHIP;
+	}
+
 	/** Distance between the lines of the grid, at 100% zoom. */
 	private static final int GRID_SIZE = 25;
 
@@ -481,6 +520,8 @@ public class PlayPen extends JPanel
 	            logger.debug(" clipping rectangle: x=" + g2.getClipBounds().x + " y=" + g2.getClipBounds().y + " width=" + g2.getClipBounds().width + " height=" + g2.getClipBounds().height);
 	        }
 	    }
+
+	    tableNotes.paint(g2);
 
 	    if (rubberBand != null && !rubberBand.isEmpty()) {
 	        if (logger.isDebugEnabled()) logger.debug("painting rubber band "+rubberBand); //$NON-NLS-1$

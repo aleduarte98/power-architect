@@ -41,6 +41,7 @@ import java.util.List;
 
 import org.apache.log4j.Logger;
 
+import ca.sqlpower.architect.ddl.DDLUtils;
 import ca.sqlpower.architect.ddl.GenericDDLGenerator;
 import ca.sqlpower.architect.swingui.ArchitectTheme.Palette;
 import ca.sqlpower.sqlobject.SQLColumn;
@@ -228,7 +229,7 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 			    g2.drawString(name, x, y);
 			    g2.setFont(font);
 			    g2.setColor(highlighted ? highlight : palette.mutedText);
-			    g2.drawString(columnDetails(col), x + textWidth(tp, nameFont, name), y);
+			    g2.drawString(columnDetails(tp, col), x + textWidth(tp, nameFont, name), y);
 			    i++;
 			}
 			
@@ -310,10 +311,11 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
      * @param col The column to create the text for
      * @return The text that should be displayed for the given column
      */
-	private String columnDetails(SQLColumn col) {
+	private String columnDetails(TablePane tp, SQLColumn col) {
         StringBuilder displayName = new StringBuilder(50);
         displayName.append(": ");
-        displayName.append(col.getTypeName());
+        displayName.append(DDLUtils.getTypeName(col, ProjectDatabase.getPlatform(
+                tp.getPlayPen() == null ? null : tp.getPlayPen().getSession())));
         if (col.getNullable() == DatabaseMetaData.columnNoNulls) {
             displayName.append("   NOT NULL");
         }
@@ -354,7 +356,7 @@ public class BasicTablePaneUI extends TablePaneUI implements java.io.Serializabl
 					throw new NullPointerException("Found null column in table '"+table.getName()+"'"); //$NON-NLS-1$ //$NON-NLS-2$
 				}
 				width = Math.max(width, textWidth(c, col.isPrimaryKey() ? boldFont : font, columnName(col))
-				        + textWidth(c, font, columnDetails(col)));
+				        + textWidth(c, font, columnDetails(c, col)));
 				logger.debug("new width is: " + width); //$NON-NLS-1$
 			}
 			width += insets.left + c.getMargin().left + BOX_LINE_THICKNESS*2 + c.getMargin().right + insets.right + TEXT_PADDING*2;

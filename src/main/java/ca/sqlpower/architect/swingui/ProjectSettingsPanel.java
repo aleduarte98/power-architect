@@ -82,6 +82,9 @@ public class ProjectSettingsPanel extends JPanel implements DataEntryPanel {
     private JRadioButton physicalNames;
     private JRadioButton logicalNames;
     
+    /** The database that the project is designed for. */
+    private JComboBox<ProjectDatabase.Option> database;
+
 	public ProjectSettingsPanel(ArchitectSwingSession session) {
 		this.session = session;
 		setup();
@@ -93,6 +96,10 @@ public class ProjectSettingsPanel extends JPanel implements DataEntryPanel {
 	            "pref,4dlu,pref");  //$NON-NLS-1$
 	    DefaultFormBuilder fb = new DefaultFormBuilder(layout, new JPanel());
 	    setLayout(layout);
+	    fb.append(Messages.getString("UI.database.label"), database = ProjectDatabase.createComboBox(session)); //$NON-NLS-1$
+	    fb.nextLine();
+	    fb.appendUnrelatedComponentsGapRow();
+	    fb.nextLine();
 		fb.append(Messages.getString("ProjectSettingsPanel.snapshotSourceDbOption"), saveEntireSource = new JCheckBox()); //$NON-NLS-1$
 		fb.nextLine();
 		fb.appendUnrelatedComponentsGapRow();
@@ -286,6 +293,7 @@ public class ProjectSettingsPanel extends JPanel implements DataEntryPanel {
         }
         
         settings.commit();
+        ProjectDatabase.apply(session, database);
 	    } catch (Throwable e) {
 	        settings.rollback("Exception thrown when applying project settings changes");
 	        throw new RuntimeException(e);

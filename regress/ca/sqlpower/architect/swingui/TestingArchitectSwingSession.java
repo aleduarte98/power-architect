@@ -238,6 +238,7 @@ public class TestingArchitectSwingSession implements ArchitectSwingSession {
     }
 
     public void setDDLGenerator(DDLGenerator generator) {
+        ddlGenerator = generator;
     }
 
     public void setName(String argName) {

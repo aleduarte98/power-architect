@@ -403,6 +403,9 @@ public class ArchitectSwingSessionImpl implements ArchitectSwingSession {
                         "lengths",
                         "pkConnection",
                         "fkConnection",
+                        "orientation",
+                        "bend",
+                        "notes",
                         "backgroundColor",
                         "foregroundColor",
                         "dashed",
@@ -976,7 +979,16 @@ public class ArchitectSwingSessionImpl implements ArchitectSwingSession {
     }
 
     public void setDDLGenerator(DDLGenerator generator) {
+        String oldPlatform = ProjectDatabase.getPlatform(this);
         delegateSession.setDDLGenerator(generator);
+        if (playPen != null && !oldPlatform.equals(ProjectDatabase.getPlatform(this))) {
+            // The data types have other names now, so the tables have another size
+            for (TablePane tp : playPen.getContentPane().getChildren(TablePane.class)) {
+                tp.revalidate();
+            }
+            playPen.repaint();
+            if (dbTree != null) dbTree.repaint();
+        }
     }
     
     public OLAPRootObject getOLAPRootObject() {

@@ -46,12 +46,17 @@ import javax.swing.table.TableModel;
 
 import ca.sqlpower.architect.ddl.DB2DDLGenerator;
 import ca.sqlpower.architect.ddl.GenericDDLGenerator;
+import ca.sqlpower.architect.ddl.H2DDLGenerator;
 import ca.sqlpower.architect.ddl.HSQLDBDDLGenerator;
 import ca.sqlpower.architect.ddl.MySqlDDLGenerator;
+import ca.sqlpower.architect.ddl.Oracle12cPlusDDLGenerator;
+import ca.sqlpower.architect.ddl.Oracle8DDLGenerator;
+import ca.sqlpower.architect.ddl.Oracle9PlusDDLGenerator;
 import ca.sqlpower.architect.ddl.OracleDDLGenerator;
 import ca.sqlpower.architect.ddl.PostgresDDLGenerator;
 import ca.sqlpower.architect.ddl.SQLServer2000DDLGenerator;
 import ca.sqlpower.architect.ddl.SQLServer2005DDLGenerator;
+import ca.sqlpower.architect.ddl.SQLServer2012PlusDDLGenerator;
 import ca.sqlpower.architect.ddl.SQLServerDDLGenerator;
 import ca.sqlpower.architect.profile.ColumnProfileResult;
 import ca.sqlpower.architect.profile.ProfileFunctionDescriptor;
@@ -88,9 +93,14 @@ public class ArchitectPropertiesDataSourceTypeOptionPanel implements DataSourceT
         HSQLDB("HSQLDB", HSQLDBDDLGenerator.class.getName()),
         MY_SQL("My SQL", MySqlDDLGenerator.class.getName()),
         ORACLE("Oracle", OracleDDLGenerator.class.getName()),
+        ORACLE_8I("Oracle 8i", Oracle8DDLGenerator.class.getName()),
+        ORACLE_9I("Oracle 9i/10g/11g", Oracle9PlusDDLGenerator.class.getName()),
+        ORACLE_12C("Oracle 12c+", Oracle12cPlusDDLGenerator.class.getName()),
+        H2("H2", H2DDLGenerator.class.getName()),
         POSTGRES("Postgres", PostgresDDLGenerator.class.getName()),
         SQL_SERVER_2000("SQL Server 2000", SQLServer2000DDLGenerator.class.getName()),
         SQL_SERVER_2005("SQL Server 2005", SQLServer2005DDLGenerator.class.getName()),
+        SQL_SERVER_2012("SQL Server 2012+", SQLServer2012PlusDDLGenerator.class.getName()),
         SQL_SERVER("SQL Server", SQLServerDDLGenerator.class.getName());
         
         private String name;
@@ -308,6 +318,7 @@ public class ArchitectPropertiesDataSourceTypeOptionPanel implements DataSourceT
                if (ddlGeneratorClass!= null && ddlGeneratorClass.equals(PostgresDDLGenerator.class.getName()) ||
                        ddlGeneratorClass!= null && ddlGeneratorClass.equals(SQLServerDDLGenerator.class.getName()) ||
                        ddlGeneratorClass!= null && ddlGeneratorClass.equals(SQLServer2005DDLGenerator.class.getName()) ||
+                       ddlGeneratorClass!= null && ddlGeneratorClass.equals(SQLServer2012PlusDDLGenerator.class.getName()) ||
                        ddlGeneratorClass!= null && ddlGeneratorClass.equals(SQLServer2000DDLGenerator.class.getName()) ) {
                    quotesNameCheckBox.setVisible(true);
                } else {

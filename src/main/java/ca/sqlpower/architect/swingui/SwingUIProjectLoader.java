@@ -42,6 +42,7 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.apache.commons.digester.AbstractObjectCreationFactory;
 import org.apache.commons.digester.Digester;
+import org.apache.commons.digester.Rule;
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
 import org.xml.sax.Attributes;
@@ -257,6 +258,7 @@ public class SwingUIProjectLoader extends ProjectLoader {
         
         TablePaneFactory tablePaneFactory = new TablePaneFactory();
         d.addFactoryCreate("*/play-pen/table-pane", tablePaneFactory); //$NON-NLS-1$
+        d.addRule("*/play-pen/table-pane/table-note", new TableNoteRule()); //$NON-NLS-1$
         // factory will add the tablepanes to the playpen
         
         PPRelationshipFactory ppRelationshipFactory = new PPRelationshipFactory();
@@ -547,6 +549,25 @@ public class SwingUIProjectLoader extends ProjectLoader {
         }
     }
 
+    /** Adds a note to the table that is being loaded. */
+    private static class TableNoteRule extends Rule {
+        @Override
+        public void begin(String namespace, String name, Attributes attributes) throws Exception {
+            Object top = getDigester().peek();
+            if (!(top instanceof TablePane)) return;
+            TablePane tp = (TablePane) top;
+            try {
+                List<TableNote> notes = new ArrayList<TableNote>(tp.getNotes());
+                notes.add(new TableNote(attributes.getValue("text"), Color.decode(attributes.getValue("colour")), //$NON-NLS-1$ //$NON-NLS-2$
+                        Integer.parseInt(attributes.getValue("x")), Integer.parseInt(attributes.getValue("y")), //$NON-NLS-1$ //$NON-NLS-2$
+                        Integer.parseInt(attributes.getValue("width")))); //$NON-NLS-1$
+                tp.setNotes(notes);
+            } catch (RuntimeException e) {
+                logger.error("Skipping a table note that can't be read", e); //$NON-NLS-1$
+            }
+        }
+    }
+
     private class PPRelationshipFactory extends AbstractObjectCreationFactory {
         public Object createObject(Attributes attributes) {
             Object topItem = getDigester().peek();
@@ -604,6 +625,10 @@ public class SwingUIProjectLoader extends ProjectLoader {
                 if (rOrientation != null) {
                     int orientation = Integer.parseInt(rOrientation); //$NON-NLS-1$
                     r.setOrientation(orientation);
+                }
+                String bend = attributes.getValue("bend"); //$NON-NLS-1$
+                if (bend != null) {
+                    r.setBend(Double.parseDouble(bend));
                 }
                 String rLineColor = attributes.getValue("rLineColor"); //$NON-NLS-1$
                 if (rLineColor != null) {
@@ -1242,7 +1267,19 @@ public class SwingUIProjectLoader extends ProjectLoader {
                 
                 ioo.println(out, "<table-pane table-ref="+quote(sqlObjectSaveIdMap.get(tp.getModel()))  //$NON-NLS-1$
                         +" x=\""+p.x+"\" y=\""+p.y+"\" bgColor="+ quote(bgColorString) + " fgColor=" + quote(fgColorString) + //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
-                        " rounded=\"" + tp.isRounded() + "\" dashed=\"" + tp.isDashed() + "\"/>"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+                        " rounded=\"" + tp.isRounded() + "\" dashed=\"" + tp.isDashed() + (tp.getNotes().isEmpty() ? "\"/>" : "\">")); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$
+                if (!tp.getNotes().isEmpty()) {
+                    ioo.indent++;
+                    for (TableNote note : tp.getNotes()) {
+                        // the new lines would become spaces if they were not escaped
+                        ioo.println(out, "<table-note x=\"" + note.getX() + "\" y=\"" + note.getY() //$NON-NLS-1$ //$NON-NLS-2$
+                                + "\" width=\"" + note.getWidth() + "\" colour=" //$NON-NLS-1$ //$NON-NLS-2$
+                                + quote(String.format("0x%06x", note.getColour().getRGB() & 0xffffff)) //$NON-NLS-1$
+                                + " text=" + quote(note.getText()).replace("\r", "").replace("\n", "&#10;").replace("\t", "&#9;") + "/>"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$ //$NON-NLS-5$ //$NON-NLS-6$ //$NON-NLS-7$ //$NON-NLS-8$
+                    }
+                    ioo.indent--;
+                    ioo.println(out, "</table-pane>"); //$NON-NLS-1$
+                }
                 if (pm != null) {
                     pm.setProgress(++progress);
                 }
@@ -1295,6 +1332,7 @@ public class SwingUIProjectLoader extends ProjectLoader {
                         +" rLineColor="+quote(rColorString) //$NON-NLS-1$
                         +" pkLabelText="+quote(r.getTextForParentLabel()) //$NON-NLS-1$
                         +" fkLabelText="+quote(r.getTextForChildLabel()) //$NON-NLS-1$
+                        +(r.getBend() == 0.5 ? "" : " bend=\"" + r.getBend() + "\"") //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
                         +" orientation=\"" + r.getOrientation() + "\"/>"); //$NON-NLS-1$ //$NON-NLS-2$
             } else if (ppc instanceof UsageComponent) {
                 UsageComponent usageComp = (UsageComponent) ppc;

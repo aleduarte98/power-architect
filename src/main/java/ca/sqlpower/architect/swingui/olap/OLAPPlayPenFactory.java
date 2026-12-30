@@ -96,6 +96,7 @@ public class OLAPPlayPenFactory {
         }
         
         pp.setThemed(true);
+        pp.installNavigation();
         
         OLAPModelListener ppcl = new OLAPModelListener(pp, oSession);
         pp.addPlayPenLifecycleListener(ppcl);

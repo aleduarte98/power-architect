@@ -36,7 +36,7 @@ import javax.swing.event.ChangeListener;
 import org.apache.log4j.Logger;
 
 import ca.sqlpower.architect.ArchitectSession;
-import ca.sqlpower.architect.layout.FruchtermanReingoldForceLayout;
+import ca.sqlpower.architect.layout.LayeredLayout;
 import ca.sqlpower.architect.olap.MondrianModel.Schema;
 import ca.sqlpower.architect.olap.OLAPSession;
 import ca.sqlpower.architect.olap.undo.OLAPUndoManager;
@@ -209,7 +209,7 @@ public class OLAPEditSession extends AbstractSPListener {
         exportSchemaAction = new ExportSchemaAction(swingSession, schema);
         olapDeleteSelectedAction = new OLAPDeleteSelectedAction(swingSession, this);
         autoLayoutAction = new AutoLayoutAction(swingSession, pp, "Automatic Layout", "Automatic Layout", "auto_layout"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
-        autoLayoutAction.setLayout(new FruchtermanReingoldForceLayout());
+        autoLayoutAction.setLayout(new LayeredLayout());
 
         undoAction = new UndoAction(swingSession, undoManager);
         redoAction = new RedoAction(swingSession, undoManager);

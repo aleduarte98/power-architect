@@ -32,6 +32,7 @@ public class LayoutAnimator implements ActionListener {
 	private ArchitectLayout layout;
     private boolean animationEnabled = true;
     private int framesPerSecond = 15;
+    private Runnable whenFinished;
 
 
     public LayoutAnimator(PlayPen pp, ArchitectLayout layout) {
@@ -43,6 +44,7 @@ public class LayoutAnimator implements ActionListener {
         pp.startCompoundEdit("Auto Layout"); //$NON-NLS-1$
         if (!animationEnabled) {
             layout.done();
+            finish();
         } else {
             timer = new Timer( (int) (1.0 / ((double) framesPerSecond) * 1000.0), null);
             timer.addActionListener(this);
@@ -51,12 +53,23 @@ public class LayoutAnimator implements ActionListener {
         }
     }
     
+    private void finish() {
+        pp.endCompoundEdit("Layout animation finished"); //$NON-NLS-1$
+        pp.revalidate();
+        if (whenFinished != null) whenFinished.run();
+    }
+
+    /** Something to do when all the components are in their final place. */
+    public void setWhenFinished(Runnable whenFinished) {
+        this.whenFinished = whenFinished;
+    }
+
 	public void actionPerformed(ActionEvent e) {
 	    try {
 	        if (layout.isDone()) {
 	            timer.stop();
 	            layout.done();
-	            pp.endCompoundEdit("Layout animation finished"); //$NON-NLS-1$
+	            finish();
 	            pp.getContentPane().commit();
 	        } else {
 	            layout.nextFrame();

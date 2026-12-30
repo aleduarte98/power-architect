@@ -334,6 +334,9 @@ public class BasicRelationshipUI extends RelationshipUI implements java.io.Seria
             } else if ( (orientation & (PARENT_FACES_LEFT | PARENT_FACES_RIGHT)) != 0
 				 && (orientation & (CHILD_FACES_LEFT | CHILD_FACES_RIGHT)) != 0) {
 				int midx = (Math.abs(lineEnd.x - lineStart.x) / 2) + Math.min(lineStart.x, lineEnd.x);
+				if (r.getBend() != 0.5) {
+				    midx = (int) Math.round(lineStart.x + (lineEnd.x - lineStart.x) * r.getBend());
+				}
                 containmentPath.moveTo(start.x, start.y);
                 containmentPath.lineTo(lineStart.x, lineStart.y);
 				containmentPath.lineTo(midx, lineStart.y);

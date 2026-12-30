@@ -129,6 +129,13 @@ public final class ArchitectTheme {
             UIManager.put("OptionPane.titleText", "Selecciona una opción"); //$NON-NLS-1$ //$NON-NLS-2$
             UIManager.put("OptionPane.inputDialogTitle", "Entrada"); //$NON-NLS-1$ //$NON-NLS-2$
             UIManager.put("OptionPane.messageDialogTitle", "Mensaje"); //$NON-NLS-1$ //$NON-NLS-2$
+            String[] colourChooser = {
+                "okText", "Aceptar", "cancelText", "Cancelar", "resetText", "Restablecer",
+                "previewText", "Vista previa", "swatchesNameText", "Muestras",
+                "swatchesRecentText", "Recientes:", "sampleText", "Texto de ejemplo" };
+            for (int i = 0; i < colourChooser.length; i += 2) {
+                UIManager.put("ColorChooser." + colourChooser[i], colourChooser[i + 1]); //$NON-NLS-1$
+            }
             String[] fileChooser = {
                 "openButtonText", "Abrir", "saveButtonText", "Guardar", "cancelButtonText", "Cancelar",
                 "openDialogTitleText", "Abrir", "saveDialogTitleText", "Guardar",
@@ -195,7 +202,11 @@ public final class ArchitectTheme {
     }
 
     public static Color headerTextColour(PlayPenComponent c, Palette p) {
-        return hasDefaultColours(c) ? p.headerText : c.getForegroundColor();
+        if (hasDefaultColours(c)) return p.headerText;
+        Color text = c.getForegroundColor();
+        // black is the default, so it may not have been chosen for this background
+        if (Color.BLACK.equals(text) && contrast(text, c.getBackgroundColor()) < 4.5) return Color.WHITE;
+        return text;
     }
 
     /**

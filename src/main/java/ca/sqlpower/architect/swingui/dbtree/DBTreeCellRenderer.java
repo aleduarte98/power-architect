@@ -34,6 +34,9 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 
 import org.apache.log4j.Logger;
 
+import ca.sqlpower.architect.ddl.DDLUtils;
+import ca.sqlpower.architect.swingui.ArchitectSwingSession;
+import ca.sqlpower.architect.swingui.ProjectDatabase;
 import ca.sqlpower.architect.swingui.SQLTypeTreeCellRenderer;
 import ca.sqlpower.object.SPObject;
 import ca.sqlpower.sqlobject.SQLCatalog;
@@ -80,6 +83,14 @@ public class DBTreeCellRenderer extends DefaultTreeCellRenderer {
    
     private final List<IconFilter> iconFilterChain = new ArrayList<IconFilter>();
     
+	/** The session whose database the types of the columns are displayed for. Can be null. */
+	private ArchitectSwingSession session;
+
+	public DBTreeCellRenderer(ArchitectSwingSession session) {
+	    this();
+	    this.session = session;
+	}
+
 	public DBTreeCellRenderer() {
         super();
     }
@@ -140,7 +151,15 @@ public class DBTreeCellRenderer extends DefaultTreeCellRenderer {
                 setIcon(INDEX_ICON);
             }
         } else if (value instanceof SQLColumn) {
-            tagColumn((SQLColumn)value);
+            SQLColumn column = (SQLColumn) value;
+            if (session != null && column.getParent() != null && column.getParent().getParentDatabase() != null
+                    && column.getParent().getParentDatabase().isPlayPenDatabase()) {
+                // The columns of the project have the types of its database
+                setText(column.getName() + ": " //$NON-NLS-1$
+                        + DDLUtils.getTypeName(column, ProjectDatabase.getPlatform(session)));
+                setToolTipText(getText());
+            }
+            tagColumn(column);
             setIcon(COLUMN_ICON);
         } else if (value instanceof Column) {
             Column col = (Column) value;

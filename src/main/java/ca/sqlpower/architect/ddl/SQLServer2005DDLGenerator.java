@@ -61,9 +61,16 @@ public class SQLServer2005DDLGenerator extends SQLServerDDLGenerator {
         return r.getUpdateRule() != UpdateDeleteRule.RESTRICT;
     }
     
+    /**
+     * Returns true if DATE, TIME and TIMESTAMP all are DATETIME on this version.
+     */
+    protected boolean isSingleDateType() {
+        return true;
+    }
+
     @Override
     public void modifyColumn(SQLColumn c, DiffChunk<SQLObject> diffChunk) {
-        if (diffChunk.getPropertyChanges().size() == 1) {
+        if (isSingleDateType() && diffChunk.getPropertyChanges().size() == 1) {
             PropertyChange propertyChange = diffChunk.getPropertyChanges().get(0);
             String newVal = propertyChange.getNewValue();
             String oldVal = propertyChange.getOldValue();

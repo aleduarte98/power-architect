@@ -87,6 +87,8 @@ public class TestTablePane extends TestPlayPenComponent<TablePane> {
         copyIgnoreProperties.add("outboundEdges");
         
         // same as name
+        // calculated from the notes
+        copyIgnoreProperties.add("stackedNotesBounds");
         copyIgnoreProperties.add("nodeName");
 
         // used specifically in mapping report to show full name (e.g. db.schema.cat.table)

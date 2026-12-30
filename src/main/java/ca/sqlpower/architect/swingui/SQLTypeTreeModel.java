@@ -20,6 +20,7 @@
 package ca.sqlpower.architect.swingui;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -34,6 +35,8 @@ import ca.sqlpower.architect.ArchitectProject;
 import ca.sqlpower.architect.ArchitectSession;
 import ca.sqlpower.architect.enterprise.DomainCategory;
 import ca.sqlpower.object.SPObject;
+import ca.sqlpower.sqlobject.NativeSQLTypes;
+import ca.sqlpower.sqlobject.SQLTypePhysicalPropertiesProvider;
 import ca.sqlpower.sqlobject.UserDefinedSQLType;
 
 import com.google.common.collect.ArrayListMultimap;
@@ -104,7 +107,20 @@ public class SQLTypeTreeModel implements TreeModel {
     private final ArrayList<String> domainCategoryNameList; 
 
     /**
-     * Creates a new SQLTypeTreeModel.
+     * The types that the database of the project has, in the order in which
+     * they are displayed. Empty if the database isn't known: in that case all
+     * the types are directly under the root.
+     */
+    private final List<UserDefinedSQLType> nativeTypes;
+
+    /**
+     * The node that contains the rest of the types. Null if there are no native
+     * types.
+     */
+    private final DomainCategory otherTypes;
+
+    /**
+     * Creates a new SQLTypeTreeModel with all the standard types.
      * 
      * @param session
      *            The {@link ArchitectSession} to retrieve the
@@ -112,8 +128,31 @@ public class SQLTypeTreeModel implements TreeModel {
      *            {@link UserDefinedSQLType}s and {@link DomainCategory}s from.
      */
     public SQLTypeTreeModel(ArchitectSession session) {
+        this(session, SQLTypePhysicalPropertiesProvider.GENERIC_PLATFORM,
+                Collections.<UserDefinedSQLType>emptyList());
+    }
+
+    /**
+     * Creates a new SQLTypeTreeModel with the types of a database first.
+     * 
+     * @param session
+     *            The {@link ArchitectSession} to retrieve the types from.
+     * @param platform
+     *            The name of the database platform whose types are displayed.
+     * @param inUse
+     *            Types that must be in the tree even if they are from another
+     *            database, because some column has them.
+     */
+    public SQLTypeTreeModel(ArchitectSession session, String platform, Collection<UserDefinedSQLType> inUse) {
         root = session.getWorkspace();
-        sqlTypes = new ArrayList<UserDefinedSQLType>(session.getSQLTypes());
+        nativeTypes = NativeSQLTypes.getTypes(platform, session.getSQLTypes());
+        otherTypes = nativeTypes.isEmpty() ? null
+                : new DomainCategory(Messages.getString("UI.type.others")); //$NON-NLS-1$
+        sqlTypes = new ArrayList<UserDefinedSQLType>();
+        for (UserDefinedSQLType type : session.getSQLTypes()) {
+            if (nativeTypes.contains(type)) continue;
+            if (!NativeSQLTypes.isNative(type) || inUse.contains(type)) sqlTypes.add(type);
+        }
         Collections.sort(sqlTypes, typeComparator);
         List<UserDefinedSQLType> domains = session.getDomains();
         for (UserDefinedSQLType domain : domains) {
@@ -131,10 +170,16 @@ public class SQLTypeTreeModel implements TreeModel {
             if (index < domainCategoryNameList.size()) {
                 //Making a temporary domain category so the icon on the tree renderer is correct.
                 return new DomainCategory(domainCategoryNameList.get(index));
+            } else if (otherTypes != null) {
+                int i = index - domainCategoryNameList.size();
+                return i < nativeTypes.size() ? nativeTypes.get(i) : i == nativeTypes.size() ? otherTypes : null;
             } else if (index < domainCategoryNameList.size() + sqlTypes.size()) {
                 return sqlTypes.get(index - domainCategoryNameList.size());
             }
         
+        } else if (otherTypes != null && otherTypes == parent) {
+            return sqlTypes.get(index);
+
         // If the parent is DomainCategory, get the child at the specified 
         // index which should be of type UserDefinedSQLType.
         } else if (parent instanceof DomainCategory &&
@@ -147,7 +192,10 @@ public class SQLTypeTreeModel implements TreeModel {
 
     public int getChildCount(Object parent) {
         if (root == parent) {
-            return domainCategoryNameList.size() + sqlTypes.size();
+            return domainCategoryNameList.size()
+                    + (otherTypes != null ? nativeTypes.size() + 1 : sqlTypes.size());
+        } else if (otherTypes != null && otherTypes == parent) {
+            return sqlTypes.size();
         } else if (parent instanceof DomainCategory && 
                 domainCategoryMap.keySet().contains(((DomainCategory) parent).getName())) {
             return getDomainTypes((DomainCategory) parent).size();
@@ -177,9 +225,14 @@ public class SQLTypeTreeModel implements TreeModel {
         } else if (root == parent) {
             if (domainCategoryNameList.contains(child)) {
                 return domainCategoryNameList.indexOf(child);
+            } else if (otherTypes != null) {
+                int i = child == otherTypes ? nativeTypes.size() : nativeTypes.indexOf(child);
+                return i < 0 ? -1 : domainCategoryNameList.size() + i;
             } else if (sqlTypes.contains(child)) {
                 return domainCategoryNameList.size() + sqlTypes.indexOf(child);
             }
+        } else if (otherTypes != null && otherTypes == parent) {
+            return sqlTypes.indexOf(child);
         } else if (parent instanceof DomainCategory &&
                 domainCategoryMap.keySet().contains(((DomainCategory) parent))) {
             if (child instanceof UserDefinedSQLType) {

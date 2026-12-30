@@ -73,6 +73,7 @@ public class RelationalPlayPenFactory {
     public static PlayPen createPlayPen(ArchitectSwingSession session, DBTree dbTree) {
         PlayPen pp = new PlayPen(session);
         pp.setThemed(true);
+        pp.installNavigation();
         pp.setPopupFactory(new RelationalPopupFactory(pp, session));
         SelectionSynchronizer synchronizer = new SelectionSynchronizer(dbTree, pp);
         pp.addSelectionListener(synchronizer);

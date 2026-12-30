@@ -31,6 +31,7 @@ import javax.swing.Icon;
 import org.apache.log4j.Logger;
 
 import ca.sqlpower.architect.layout.ArchitectLayout;
+import ca.sqlpower.architect.layout.LayeredLayout;
 import ca.sqlpower.architect.layout.LayoutEdge;
 import ca.sqlpower.architect.layout.LayoutNode;
 import ca.sqlpower.architect.swingui.ArchitectFrame;
@@ -112,6 +113,14 @@ public class AutoLayoutAction extends AbstractArchitectAction {
         LayoutAnimator anim = new LayoutAnimator(getPlaypen(), layout);
         anim.setAnimationEnabled(animationEnabled);
         anim.setFramesPerSecond(framesPerSecond);
+        if (layout instanceof LayeredLayout && layoutAreaOffset.x == 0) {
+            // everything was moved: show the beginning of the diagram
+            anim.setWhenFinished(new Runnable() {
+                public void run() {
+                    getPlaypen().setViewPosition(new Point(0, 0));
+                }
+            });
+        }
         anim.startAnimation();
         
         Clip clip;

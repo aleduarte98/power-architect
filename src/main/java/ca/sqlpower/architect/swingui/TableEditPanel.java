@@ -18,10 +18,14 @@
  */
 package ca.sqlpower.architect.swingui;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
 import java.util.HashMap;
 
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -38,7 +42,6 @@ import ca.sqlpower.sqlobject.SQLIndex;
 import ca.sqlpower.sqlobject.SQLTable;
 import ca.sqlpower.swingui.ChangeListeningDataEntryPanel;
 import ca.sqlpower.swingui.ColorCellRenderer;
-import ca.sqlpower.swingui.ColourScheme;
 
 public class TableEditPanel extends ChangeListeningDataEntryPanel {
     
@@ -95,16 +98,15 @@ public class TableEditPanel extends ChangeListeningDataEntryPanel {
 		
 		panel.add(new JLabel(Messages.getString("TableEditPanel.tableColourLabel"))); //$NON-NLS-1$		
 		ColorCellRenderer renderer = new ColorCellRenderer(40, 20);
-		bgColor = new JComboBox(ColourScheme.BACKGROUND_COLOURS);
+		bgColor = new JComboBox(ColourChooser.TABLE_COLOURS);
         bgColor.setRenderer(renderer);
         bgColor.addItem(new Color(240, 240, 240));
-		panel.add(bgColor);
+		panel.add(withOtherColours(bgColor));
 		
 		panel.add(new JLabel(Messages.getString("TableEditPanel.textColourLabel"))); //$NON-NLS-1$
-		fgColor = new JComboBox(ColourScheme.FOREGROUND_COLOURS);
+		fgColor = new JComboBox(ColourChooser.TEXT_COLOURS);
         fgColor.setRenderer(renderer);
-        fgColor.addItem(Color.BLACK);
-        panel.add(fgColor);
+        panel.add(withOtherColours(fgColor));
         
         panel.add(new JLabel(Messages.getString("TableEditPanel.dashedLinesLabel"))); //$NON-NLS-1$
         panel.add(dashed = new JCheckBox());
@@ -113,6 +115,30 @@ public class TableEditPanel extends ChangeListeningDataEntryPanel {
         
 		editTable(t);
 	}
+
+    /** Adds a button to choose a colour that is not in the list. */
+    private static JPanel withOtherColours(final JComboBox colours) {
+        final JPanel result = new JPanel(new BorderLayout(6, 0));
+        result.add(colours, BorderLayout.CENTER);
+        JButton other = new JButton(Messages.getString("UI.colour.other")); //$NON-NLS-1$
+        other.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                Color colour = ColourChooser.askForColour(result, (Color) colours.getSelectedItem());
+                if (colour != null) selectColour(colours, colour);
+            }
+        });
+        result.add(other, BorderLayout.EAST);
+        return result;
+    }
+
+    /** A combo box ignores the items that are not in its list. */
+    private static void selectColour(JComboBox colours, Color colour) {
+        colours.setSelectedItem(colour);
+        if (!colour.equals(colours.getSelectedItem())) {
+            colours.insertItemAt(colour, 0);
+            colours.setSelectedIndex(0);
+        }
+    }
 
     private void editTable(SQLTable t) {
 		table = t;
@@ -129,8 +155,8 @@ public class TableEditPanel extends ChangeListeningDataEntryPanel {
 		logicalName.selectAll();
 		
 		if (tablePane != null) {
-    		bgColor.setSelectedItem(tablePane.getBackgroundColor());
-    		fgColor.setSelectedItem(tablePane.getForegroundColor());
+    		selectColour(bgColor, tablePane.getBackgroundColor());
+    		selectColour(fgColor, tablePane.getForegroundColor());
     		dashed.setSelected(tablePane.isDashed());
     		rounded.setSelected(tablePane.isRounded());
 		}

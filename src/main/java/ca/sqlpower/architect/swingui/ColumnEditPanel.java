@@ -68,6 +68,7 @@ import javax.swing.tree.TreeSelectionModel;
 
 import org.apache.log4j.Logger;
 
+import ca.sqlpower.architect.ArchitectSession;
 import ca.sqlpower.architect.ddl.DDLUtils;
 import ca.sqlpower.architect.swingui.dbtree.DBTreeCellRenderer;
 import ca.sqlpower.architect.swingui.dbtree.DBTreeModel;
@@ -116,8 +117,8 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
      * Used in testing
      */
     static enum YesNoEnum {
-        YES("Yes", true),
-        NO("No", false);
+        YES(Messages.getString("UI.yes"), true),
+        NO(Messages.getString("UI.no"), false);
         
         private final String displayName;
         private final boolean value;
@@ -186,6 +187,23 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
 
     private final JButton typeChooserButton;
     
+    /** The database of the project, which decides what types are offered. */
+    private JComboBox<ProjectDatabase.Option> database;
+
+    /** The platform of the database that is selected in the combo box. */
+    private String platform;
+
+    /** The session that has the types. */
+    private ArchitectSession typeSession;
+
+    /** The types that the columns had when the panel was opened. */
+    private final List<UserDefinedSQLType> typesInUse = new ArrayList<UserDefinedSQLType>();
+
+    private final SQLTypeTreeCellRenderer typeRenderer = new SQLTypeTreeCellRenderer();
+
+    /** True while the types of the tree are replaced by those of another database. */
+    private boolean changingDatabase;
+
     private final JTree colType;
 
     private final JSpinner colScale;
@@ -433,6 +451,14 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
         row++;
 
         layout.appendRow(RowSpec.decode("p"));
+        panel.add(makeTitle(Messages.getString("UI.database.label")), cc.xyw(2, row++, width)); //$NON-NLS-1$
+        layout.appendRow(RowSpec.decode("p"));
+        database = ProjectDatabase.createComboBox(session);
+        panel.add(database, cc.xyw(2, row++, width));
+        layout.appendRow(RowSpec.decode("5dlu"));
+        row++;
+
+        layout.appendRow(RowSpec.decode("p"));
         panel.add(makeTitle(Messages.getString("ColumnEditPanel.type")), cc.xyw(2, row++, width)); //$NON-NLS-1$
         layout.appendRow(RowSpec.decode("p"));
         cb = new JCheckBox();
@@ -443,16 +469,22 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
         typeChooserButton = new JButton(Messages.getString("ColumnEditPanel.chooseType"));
         
         if (session.isEnterpriseSession()) {
-            colType = new JTree(new SQLTypeTreeModel(
-                    session.getEnterpriseSession()));
+            typeSession = session.getEnterpriseSession();
         } else {
-            colType = new JTree(new SQLTypeTreeModel(session));
+            typeSession = session;
         }
-        
-        colType.setCellRenderer(new SQLTypeTreeCellRenderer());
-        for (int i = 0; i < colType.getRowCount(); i++) {
-            colType.expandRow(i);
+        for (SQLColumn column : columns) {
+            UserDefinedSQLType type = column.getUserDefinedSQLType().getUpstreamType();
+            if (type != null) typesInUse.add(type);
         }
+        colType = new JTree();
+        colType.setCellRenderer(typeRenderer);
+        showTypesOfDatabase();
+        database.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                showTypesOfDatabase();
+            }
+        });
         colType.setRootVisible(true);
         colType.setShowsRootHandles(true);
         colType.getSelectionModel().setSelectionMode(
@@ -735,11 +767,12 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
         
         colType.addTreeSelectionListener(new TreeSelectionListener() {
             public void valueChanged(TreeSelectionEvent e) {
+                if (changingDatabase) return;
                 TreePath path = e.getNewLeadSelectionPath();
                 if (path != null) {
                     Object selection = path.getLastPathComponent();
                     if (selection instanceof UserDefinedSQLType) {
-                        typeChooserButton.setText(((UserDefinedSQLType) selection).getName());
+                        typeChooserButton.setText(getTypeLabel((UserDefinedSQLType) selection));
                         updateSQLTypeComponents((UserDefinedSQLType) selection, false);
                     } else {
                         typeChooserButton.setText(Messages.getString("ColumnEditPanel.chooseType"));
@@ -749,6 +782,39 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
                 }
             }
         });
+    }
+
+    /**
+     * Fills the tree with the types of the database that is selected in the
+     * combo box, without changing the type of the column.
+     */
+    private void showTypesOfDatabase() {
+        ProjectDatabase.Option option = (ProjectDatabase.Option) database.getSelectedItem();
+        platform = option == null ? ProjectDatabase.getPlatform(session) : option.getPlatform();
+        typeRenderer.setPlatform(platform);
+
+        Object selected = colType.getLastSelectedPathComponent();
+        List<UserDefinedSQLType> inUse = new ArrayList<UserDefinedSQLType>(typesInUse);
+        if (selected instanceof UserDefinedSQLType) inUse.add((UserDefinedSQLType) selected);
+        changingDatabase = true;
+        try {
+            colType.setModel(new SQLTypeTreeModel(typeSession, platform, inUse));
+            for (int i = 0; i < colType.getRowCount(); i++) {
+                colType.expandRow(i);
+            }
+            for (int i = 0; selected instanceof UserDefinedSQLType && i < colType.getRowCount(); i++) {
+                if (colType.getPathForRow(i).getLastPathComponent() == selected) {
+                    colType.setSelectionRow(i);
+                    typeChooserButton.setText(getTypeLabel((UserDefinedSQLType) selected));
+                }
+            }
+        } finally {
+            changingDatabase = false;
+        }
+    }
+
+    private String getTypeLabel(UserDefinedSQLType type) {
+        return SQLTypeTreeCellRenderer.getLabel(type, platform);
     }
 
     private Component makeTitle(String string) {
@@ -802,8 +868,7 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
         
         updateComponent(colType, col.getUserDefinedSQLType().getUpstreamType());
         if (!colType.isSelectionEmpty()) {
-            typeChooserButton.setText(
-                    ((UserDefinedSQLType) col.getUserDefinedSQLType().getUpstreamType()).getName());
+            typeChooserButton.setText(getTypeLabel(col.getUserDefinedSQLType().getUpstreamType()));
         } else {
             colSourceButton.setText(Messages.getString("ColumnEditPanel.noneSpecified"));
         }
@@ -1107,6 +1172,7 @@ public class ColumnEditPanel extends ChangeListeningDataEntryPanel implements Ac
                     Messages.getString("ColumnEditPanel.errorTitle"), JOptionPane.WARNING_MESSAGE);
             return false;
         } else {
+            ProjectDatabase.apply(session, database);
             return true;
         }
     }

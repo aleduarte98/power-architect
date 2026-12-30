@@ -29,6 +29,8 @@ import javax.swing.tree.TreeCellRenderer;
 import org.apache.log4j.Logger;
 
 import ca.sqlpower.architect.enterprise.DomainCategory;
+import ca.sqlpower.sqlobject.NativeSQLTypes;
+import ca.sqlpower.sqlobject.SQLTypePhysicalPropertiesProvider;
 import ca.sqlpower.sqlobject.UserDefinedSQLType;
 
 /**
@@ -43,8 +45,34 @@ public class SQLTypeTreeCellRenderer extends DefaultTreeCellRenderer {
     public static final ImageIcon DOMAIN_ICON = new ImageIcon(SQLTypeTreeCellRenderer.class.getResource("icons/domain.png"));
     public static final ImageIcon TYPE_ICON = new ImageIcon(SQLTypeTreeCellRenderer.class.getResource("icons/type.png"));
     
+    /** The database whose names the types are displayed with. */
+    private String platform = SQLTypePhysicalPropertiesProvider.GENERIC_PLATFORM;
+
     public SQLTypeTreeCellRenderer() {
         super();
+    }
+
+    /**
+     * Sets the name of the database platform whose names the types are
+     * displayed with.
+     */
+    public void setPlatform(String platform) {
+        this.platform = platform;
+    }
+
+    /**
+     * Returns the name of the type for the user: the one that it has on the
+     * database, if the database has that type. The standard types that become
+     * another one display both names, for example "INTEGER \u2192 NUMBER".
+     */
+    static String getLabel(UserDefinedSQLType type, String platform) {
+        String physicalName = NativeSQLTypes.isKnownPlatform(platform) ? type.getPhysicalName(platform) : null;
+        if (physicalName == null || physicalName.equals(type.getName())) {
+            return type.getName();
+        } else if (NativeSQLTypes.belongsTo(type, platform)) {
+            return physicalName;
+        }
+        return type.getName() + " \u2192 " + physicalName;
     }
     
     @Override
@@ -55,9 +83,9 @@ public class SQLTypeTreeCellRenderer extends DefaultTreeCellRenderer {
             setIcon(null);
             
             if (((ArchitectSwingProject) value).getSession().isEnterpriseSession()) {
-                setText("Domains & Data Types");
+                setText(Messages.getString("UI.type.domainsAndDataTypes"));
             } else {
-                setText("Data Types");
+                setText(Messages.getString("UI.type.dataTypes"));
             }
         } else if (value instanceof UserDefinedSQLType) {
             UserDefinedSQLType type = (UserDefinedSQLType) value;
@@ -67,7 +95,7 @@ public class SQLTypeTreeCellRenderer extends DefaultTreeCellRenderer {
             } else {
                 setIcon(TYPE_ICON);
             }
-            setText(type.getName());
+            setText(getLabel(type, platform));
         } else if (value instanceof DomainCategory) {
             setIcon(CATEGORY_ICON);
             setText(((DomainCategory) value).getName());

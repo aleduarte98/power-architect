@@ -102,6 +102,12 @@ public class Relationship extends PlayPenComponent implements SPListener, Layout
      * to the foreign key table should be drawn.
      */
 	private double fkConnection;
+
+	/**
+	 * Where the line bends when the tables face each other sideways: 0 is next
+	 * to the PK table, 1 is next to the FK table.
+	 */
+	private double bend = 0.5;
 	
     /**
      * A bitmask of the constants (PARENT|CHILD)_FACES_(LEFT|RIGHT|TOP|BOTTOM).
@@ -169,6 +175,7 @@ public class Relationship extends PlayPenComponent implements SPListener, Layout
 		this.fkTable = r.fkTable;
 		this.pkConnection = r.getPkConnection();
 		this.fkConnection = r.getFkConnection();
+		this.bend = r.getBend();
 		this.selected = false;
 		this.columnHighlightColour = r.columnHighlightColour;
 		
@@ -537,6 +544,19 @@ public class Relationship extends PlayPenComponent implements SPListener, Layout
 	    int oldValue = this.orientation;
 	    this.orientation = orientation;
 	    firePropertyChange("orientation", oldValue, orientation);
+	    repaint();
+	}
+
+	@Transient @Accessor
+	public double getBend() {
+	    return bend;
+	}
+
+	@Transient @Mutator
+	public void setBend(double newBend) {
+	    double oldValue = bend;
+	    bend = Double.isNaN(newBend) ? 0.5 : Math.max(0, Math.min(1, newBend));
+	    firePropertyChange("bend", oldValue, bend);
 	    repaint();
 	}
 

@@ -169,7 +169,7 @@ public class DBTree extends JTree implements DragSourceListener {
 		collapseAllAction = new JTreeCollapseAllAction(this, Messages.getString("DBTree.collapseAllActionName"));
 		expandAllAction = new JTreeExpandAllAction(this, Messages.getString("DBTree.expandAllActionName"));
 		addMouseListener(new PopupListener());
-        treeCellRenderer = new DBTreeCellRenderer();
+        treeCellRenderer = new DBTreeCellRenderer(session);
         getTreeCellRenderer().addIconFilter(new ProfiledTableIconFilter());
         setCellRenderer(getTreeCellRenderer());
         selectAllChildTablesAction = new SelectAllChildTablesAction();

@@ -21,6 +21,7 @@ package ca.sqlpower.architect.swingui;
 import java.awt.Color;
 import java.awt.Insets;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
@@ -43,7 +44,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.swing.Icon;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
 import javax.swing.JList;
@@ -80,8 +80,6 @@ import ca.sqlpower.sqlobject.SQLObjectException;
 import ca.sqlpower.sqlobject.SQLObjectRuntimeException;
 import ca.sqlpower.sqlobject.SQLRelationship;
 import ca.sqlpower.sqlobject.SQLTable;
-import ca.sqlpower.swingui.ColorIcon;
-import ca.sqlpower.swingui.ColourScheme;
 import ca.sqlpower.swingui.SPSUtils;
 import ca.sqlpower.swingui.dbtree.SQLObjectSelection;
 import ca.sqlpower.util.SQLPowerUtils;
@@ -158,6 +156,9 @@ public class TablePane extends ContainerPane<SQLTable, SQLColumn> {
     
     private boolean isDragging = false;
 
+    /** The notes pinned to this table. The list is never modified. */
+    private List<TableNote> notes = Collections.emptyList();
+
     SPListener columnListener = new ColumnListener();
 
     public TablePane(TablePane tp, PlayPenContentPane parent) {
@@ -182,6 +183,7 @@ public class TablePane extends ContainerPane<SQLTable, SQLColumn> {
 		this.backgroundColor = tp.getBackgroundColor();
 		setDashed(tp.isDashed());
 		setRounded(tp.isRounded());
+		this.notes = Collections.unmodifiableList(new ArrayList<TableNote>(tp.getNotes()));
 		
 		try {
 			PlayPenComponentUI newUi = tp.getUI().getClass().newInstance();
@@ -381,6 +383,101 @@ public class TablePane extends ContainerPane<SQLTable, SQLColumn> {
         }
 
     }
+
+	// --------------------------------- notes ---------------------------------
+
+	/** Distance between a table and the notes that are placed under it. */
+	private static final int NOTE_GAP = 10;
+	private static final int NOTE_INDENT = 12;
+
+	/**
+	 * The notes pinned to this table. They only exist in the play pen: use the
+	 * remarks for the comments that belong in the database.
+	 */
+	@Transient @Accessor
+	public List<TableNote> getNotes() {
+	    return notes;
+	}
+
+	@Transient @Mutator
+	public void setNotes(List<TableNote> newNotes) {
+	    List<TableNote> oldNotes = notes;
+	    notes = Collections.unmodifiableList(new ArrayList<TableNote>(newNotes));
+	    if (oldNotes.equals(notes)) return;
+	    firePropertyChange("notes", oldNotes, notes); //$NON-NLS-1$
+	    PlayPen pp = getPlayPen();
+	    if (pp != null) {
+	        pp.revalidate();
+	        pp.repaint();
+	    }
+	}
+
+	/** Adds the note under the table and under the notes that are already there. */
+	@NonBound
+	public void addNote(TableNote note) {
+	    int y = getHeight() + NOTE_GAP;
+	    for (TableNote other : notes) {
+	        y = Math.max(y, other.getY() + TableNotes.height(this, other) + NOTE_GAP);
+	    }
+	    List<TableNote> newNotes = new ArrayList<TableNote>(notes);
+	    newNotes.add(note.at(NOTE_INDENT, y));
+	    setNotes(newNotes);
+	}
+
+	@NonBound
+	public void setNote(int index, TableNote note) {
+	    List<TableNote> newNotes = new ArrayList<TableNote>(notes);
+	    newNotes.set(index, note);
+	    setNotes(newNotes);
+	}
+
+	@NonBound
+	public void removeNote(int index) {
+	    List<TableNote> newNotes = new ArrayList<TableNote>(notes);
+	    newNotes.remove(index);
+	    setNotes(newNotes);
+	}
+
+	private List<TableNote> stackedNotes() {
+	    List<TableNote> result = new ArrayList<TableNote>();
+	    int y = getHeight() + NOTE_GAP;
+	    for (TableNote note : notes) {
+	        result.add(note.at(NOTE_INDENT, y));
+	        y += TableNotes.height(this, note) + NOTE_GAP;
+	    }
+	    return result;
+	}
+
+	/** Puts all the notes one under the other, below the table. */
+	@NonBound
+	public void stackNotes() {
+	    if (!notes.isEmpty()) setNotes(stackedNotes());
+	}
+
+	/**
+	 * The place that {@link #stackNotes()} will use, relative to this table.
+	 * Null if there are no notes.
+	 */
+	@NonBound
+	public Rectangle getStackedNotesBounds() {
+	    Rectangle result = null;
+	    for (TableNote note : stackedNotes()) {
+	        Rectangle b = new Rectangle(note.getX(), note.getY(), note.getWidth(), TableNotes.height(this, note));
+	        if (result == null) result = b;
+	        else result.add(b);
+	    }
+	    return result;
+	}
+
+	/** The notes move with the table, and they are out of its bounds. */
+	@Override
+	public void repaint(long tm, int x, int y, int width, int height) {
+	    if (notes != null && !notes.isEmpty() && getPlayPen() != null) {
+	        getPlayPen().repaint();
+	    } else {
+	        super.repaint(tm, x, y, width, height);
+	    }
+	}
 
 	// ----------------------- accessors and mutators --------------------------
 
@@ -1160,34 +1257,24 @@ public class TablePane extends ContainerPane<SQLTable, SQLColumn> {
         JMenu tableAppearance = new JMenu(Messages.getString("TablePane.tableAppearances")); //$NON-NLS-1$
         JMenu backgroundColours = new JMenu(Messages.getString("TableEditPanel.tableColourLabel")); //$NON-NLS-1$
         JMenu foregroundColours = new JMenu(Messages.getString("TableEditPanel.textColourLabel")); //$NON-NLS-1$
-        for (final Color colour : ColourScheme.BACKGROUND_COLOURS) {
-            Icon icon = new ColorIcon(60, 25, colour);
-            mi = new JMenuItem(icon);
-            mi.addActionListener(new ActionListener() {
-                public void actionPerformed(ActionEvent e) {
-                    getPlayPen().startCompoundEdit("Started setting table colour"); //$NON-NLS-1$
-                    for (TablePane tp : getSelectedTablePanes()) {
-                        tp.setBackgroundColor(colour);
-                    }
-                    getPlayPen().endCompoundEdit("Finished setting table colour"); //$NON-NLS-1$
+        backgroundColours.add(new ColourChooser(ColourChooser.TABLE_COLOURS, 8, getPlayPen(), new ColourChooser.ColourListener() {
+            public void colourChosen(Color colour) {
+                getPlayPen().startCompoundEdit("Started setting table colour"); //$NON-NLS-1$
+                for (TablePane tp : getSelectedTablePanes()) {
+                    tp.setBackgroundColor(colour);
                 }
-            });
-            backgroundColours.add(mi);
-        }
-        for (final Color colour : ColourScheme.FOREGROUND_COLOURS) {
-            Icon icon = new ColorIcon(60, 25, colour);
-            mi = new JMenuItem(icon);
-            mi.addActionListener(new ActionListener() {
-                public void actionPerformed(ActionEvent e) {
-                    getPlayPen().startCompoundEdit("Started setting text colour"); //$NON-NLS-1$
-                    for (TablePane tp : getSelectedTablePanes()) {
-                        tp.setForegroundColor(colour);
-                    }
-                    getPlayPen().endCompoundEdit("Finished setting text colour"); //$NON-NLS-1$
+                getPlayPen().endCompoundEdit("Finished setting table colour"); //$NON-NLS-1$
+            }
+        }));
+        foregroundColours.add(new ColourChooser(ColourChooser.TEXT_COLOURS, 8, getPlayPen(), new ColourChooser.ColourListener() {
+            public void colourChosen(Color colour) {
+                getPlayPen().startCompoundEdit("Started setting text colour"); //$NON-NLS-1$
+                for (TablePane tp : getSelectedTablePanes()) {
+                    tp.setForegroundColor(colour);
                 }
-            });
-            foregroundColours.add(mi);
-        }
+                getPlayPen().endCompoundEdit("Finished setting text colour"); //$NON-NLS-1$
+            }
+        }));
         tableAppearance.add(backgroundColours);
         tableAppearance.add(foregroundColours);
         JCheckBoxMenuItem cmi = new JCheckBoxMenuItem(
@@ -1215,6 +1302,14 @@ public class TablePane extends ContainerPane<SQLTable, SQLColumn> {
         });
         tableAppearance.add(cmi);
         tablePanePopup.add(tableAppearance);
+
+        mi = new JMenuItem(Messages.getString("UI.note.add")); //$NON-NLS-1$
+        mi.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                TableNotes.create(TablePane.this);
+            }
+        });
+        tablePanePopup.add(mi);
         
         mi = new JMenuItem();
         mi.setAction(af.getEditTableAction());

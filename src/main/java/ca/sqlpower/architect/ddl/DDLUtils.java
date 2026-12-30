@@ -23,6 +23,11 @@ import java.util.Vector;
 
 import org.apache.log4j.Logger;
 
+import ca.sqlpower.sqlobject.NativeSQLTypes;
+import ca.sqlpower.sqlobject.SQLColumn;
+import ca.sqlpower.sqlobject.SQLTypePhysicalPropertiesProvider;
+import ca.sqlpower.sqlobject.SQLTypePhysicalPropertiesProvider.PropertyType;
+import ca.sqlpower.sqlobject.UserDefinedSQLType;
 import ca.sqlpower.sql.DataSourceCollection;
 import ca.sqlpower.sql.JDBCDataSource;
 import ca.sqlpower.sql.JDBCDataSourceType;
@@ -167,6 +172,33 @@ public class DDLUtils {
             }
         }
 		return dbTypeList;
+    }
+
+    /**
+     * Returns the name of the platform that the generator writes for, as it is
+     * used by {@link UserDefinedSQLType#getPhysicalName(String)}.
+     */
+    public static String getPlatformName(DDLGenerator generator) {
+        return generator instanceof GenericDDLGenerator ? ((GenericDDLGenerator) generator).getPlatformName()
+                : SQLTypePhysicalPropertiesProvider.GENERIC_PLATFORM;
+    }
+
+    /**
+     * Returns the data type of the column with the name, the precision and the
+     * scale that it has on the given platform, for example NUMBER(10, 2). For
+     * platforms whose types aren't known it's the generic name.
+     */
+    public static String getTypeName(SQLColumn column, String platform) {
+        if (!NativeSQLTypes.isKnownPlatform(platform)) return column.getTypeName();
+        UserDefinedSQLType type = column.getUserDefinedSQLType();
+        String name = type.getUpstreamType() == null ? type.getPhysicalName(platform)
+                : type.getUpstreamType().getPhysicalName(platform);
+        if (name == null) return column.getTypeName();
+        int precision = type.getPrecisionType(platform) == PropertyType.NOT_APPLICABLE ? 0 : type.getPrecision(platform);
+        int scale = type.getScaleType(platform) == PropertyType.NOT_APPLICABLE ? 0 : type.getScale(platform);
+        if (precision > 0 && scale > 0) return name + "(" + precision + ", " + scale + ")";
+        if (precision > 0 || scale > 0) return name + "(" + Math.max(precision, scale) + ")";
+        return name;
     }
 
     public static DDLGenerator createDDLGenerator(JDBCDataSource ads)
